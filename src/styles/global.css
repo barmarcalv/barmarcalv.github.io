@@ -17,7 +17,7 @@
    --placeholder is only what sits behind one before it loads.
    --------------------------------------------------------------- */
 :root {
-  --paper: #ffffff;
+  --paper: #fafafa;
   --ink: #d23b1d;          /* 4.79:1 on paper - AA for body and large text */
   --ink-hover: #9d2a14;    /* 7.57:1 on paper - hover and active, AAA */
   --placeholder: color-mix(in srgb, var(--ink) 9%, var(--paper));
@@ -25,6 +25,12 @@
      asks of non-text elements. A 1px rule at 4.5:1 is solid #d23b1d. */
   --rule: color-mix(in srgb, var(--ink) 70%, transparent);
   --rule-soft: color-mix(in srgb, var(--ink) 70%, transparent);
+
+  /* The panel a gallery piece sits on when its own artwork has no
+     background of its own. A phone mockup or a cut-out drawing floating on
+     bare paper pulls the eye away from the work; on a panel the gallery
+     reads as one family of cards. */
+  --panel: #e9e6e1;
 
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -53,6 +59,7 @@
     --placeholder: color-mix(in srgb, var(--ink) 12%, var(--paper));
     --rule: color-mix(in srgb, var(--ink) 55%, transparent);
     --rule-soft: color-mix(in srgb, var(--ink) 55%, transparent);
+    --panel: #e9e6e1;
     }
 }
 
@@ -63,6 +70,7 @@
   --placeholder: color-mix(in srgb, var(--ink) 12%, var(--paper));
   --rule: color-mix(in srgb, var(--ink) 55%, transparent);
   --rule-soft: color-mix(in srgb, var(--ink) 55%, transparent);
+    --panel: #e9e6e1;
 }
 
 /* --------------------------------------------------------------- */

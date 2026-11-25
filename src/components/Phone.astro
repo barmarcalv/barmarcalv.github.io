@@ -1,67 +1,217 @@
 ---
 /**
- * A phone drawn in CSS around a bare screen capture.
+ * An Android handset drawn in CSS and SVG around a bare screen capture.
  *
- * Bárbara sends the screen on its own — no frame, no shadow, no background —
- * so the capture stays sharp, the frame picks up the page's own ink and paper
- * in either colour scheme, and the whole thing costs no bytes.
+ * Bárbara records the page on its own, with no device around it, so the
+ * capture stays sharp and the device costs no bytes. The chrome a real phone
+ * puts above and below the page — the status bar, the browser bar, the
+ * gesture bar — is drawn here instead, which means it stays crisp at any
+ * size and follows the page into dark mode.
+ *
+ * Everything in here is decoration: the status bar reads 9:30 on every
+ * phone ever photographed, and the address is a label, not a link. None of
+ * it is announced, and the capture itself carries the alt text.
  */
 interface Props {
+  /* What the address bar reads. */
+  url?: string;
+  time?: string;
   class?: string;
 }
 
-const { class: cls } = Astro.props;
+const { url = 'en.wikipedia.org', time = '9:30', class: cls } = Astro.props;
 ---
 
 <div class:list={['phone', cls]}>
   <div class="phone__screen">
-    <slot />
+    <div class="bar status" aria-hidden="true">
+      <span class="status__time">{time}</span>
+      <span class="status__lens"></span>
+      <span class="status__icons">
+        <svg viewBox="0 0 16 16" class="ic"><path d="M8 13.2 1.2 6.4a9.6 9.6 0 0 1 13.6 0L8 13.2Z" /></svg>
+        <svg viewBox="0 0 16 16" class="ic"><path d="M14 2v12H2L14 2Z" /></svg>
+        <svg viewBox="0 0 16 16" class="ic"><path d="M5.5 2h5v1.2H12V14H4V3.2h1.5V2Zm-.3 2.4V13h5.6V4.4H5.2Z" /><rect x="5.2" y="8" width="5.6" height="5" /></svg>
+      </span>
+    </div>
+
+    <div class="bar browser" aria-hidden="true">
+      <svg viewBox="0 0 24 24" class="ic ic--home"><path d="M12 3.6 3.5 11h2.2v9h5v-5.6h2.6V20h5v-9h2.2L12 3.6Z" /></svg>
+      <span class="browser__url">
+        <svg viewBox="0 0 24 24" class="ic ic--tune"><path d="M4 7h7v1.6H4V7Zm9 0h7v1.6h-7V7Zm-9 8h7v1.6H4V15Zm9 0h7v1.6h-7V15Z" /><circle cx="12" cy="7.8" r="2.4" /><circle cx="9" cy="15.8" r="2.4" /></svg>
+        <span>{url}</span>
+      </span>
+      <svg viewBox="0 0 24 24" class="ic"><path d="M11.1 5h1.8v6h6v1.8h-6v6h-1.8v-6h-6V11h6V5Z" /></svg>
+      <span class="browser__tabs">1</span>
+      <svg viewBox="0 0 24 24" class="ic ic--more"><circle cx="12" cy="5" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="12" cy="19" r="1.9" /></svg>
+    </div>
+
+    <div class="phone__page">
+      <slot />
+    </div>
+
+    <div class="bar gesture" aria-hidden="true"><span></span></div>
   </div>
-  <span class="phone__island" aria-hidden="true"></span>
 </div>
 
 <style>
+  /* The frame keeps a real phone's proportion whatever shape the tile it
+     sits in happens to be: it takes the tile's height and works its own
+     width out from there, so the mockup is never squashed. Whatever is left
+     either side is the tile's panel, which is the point of having one. */
   .phone {
     position: relative;
-    inline-size: 100%;
     block-size: 100%;
-    padding: 2.6%;
-    border-radius: 13% / 6.2%;
-    background: var(--ink);
-    /* The bezel is the one place a little depth helps the screen read as a
-       screen; it stays subtle enough to survive dark mode. */
-    box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--paper) 22%, transparent),
-      0 1px 2px color-mix(in srgb, var(--ink) 25%, transparent);
+    inline-size: auto;
+    aspect-ratio: 9 / 19.6;
+    max-inline-size: 100%;
+    padding: 1.9%;
+    border-radius: 9.5% / 4.4%;
+    background: #0a0a0a;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
   }
 
+  /* Every measurement inside is a share of the phone's own width, so the
+     chrome stays in proportion whether the phone renders at 150px or 400px. */
   .phone__screen {
+    container-type: inline-size;
     position: relative;
+    display: flex;
+    flex-direction: column;
     inline-size: 100%;
     block-size: 100%;
     overflow: hidden;
-    border-radius: 11% / 5.4%;
-    background: var(--placeholder);
+    border-radius: 7.5% / 3.6%;
+    background: #ffffff;
   }
 
-  .phone__screen :global(img),
-  .phone__screen :global(video) {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
+  .bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    color: #1f1f1f;
+  }
+
+  /* --- Status bar --------------------------------------------------- */
+
+  .status {
+    position: relative;
+    justify-content: space-between;
+    block-size: 7.5cqw;
+    padding-inline: 5cqw;
+    font-family: var(--font-sans);
+    font-size: 3.4cqw;
+    font-weight: 600;
+  }
+
+  /* The punch-hole camera, centred over the status bar as on the device. */
+  .status__lens {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 50%;
+    transform: translate(-50%, -50%);
+    inline-size: 4.4cqw;
+    block-size: 4.4cqw;
+    border-radius: 50%;
+    background: #0a0a0a;
+  }
+
+  .status__icons {
+    display: flex;
+    align-items: center;
+    gap: 1.2cqw;
+  }
+
+  .status .ic {
+    inline-size: 3.4cqw;
+    block-size: 3.4cqw;
+  }
+
+  /* --- Browser bar -------------------------------------------------- */
+
+  .browser {
+    gap: 2.2cqw;
+    block-size: 11cqw;
+    padding-inline: 3.2cqw;
+    border-block-end: 1px solid #e4e4e4;
+  }
+
+  .browser .ic {
+    flex: none;
+    inline-size: 5cqw;
+    block-size: 5cqw;
+  }
+
+  .browser__url {
+    flex: 1;
+    min-inline-size: 0;
+    display: flex;
+    align-items: center;
+    gap: 1.6cqw;
+    block-size: 7.6cqw;
+    padding-inline: 2.6cqw;
+    border-radius: 999px;
+    background: #f1f3f4;
+    font-family: var(--font-sans);
+    font-size: 3.5cqw;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .browser__url .ic--tune {
+    inline-size: 3.6cqw;
+    block-size: 3.6cqw;
+  }
+
+  .browser__tabs {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 4.6cqw;
+    block-size: 4.6cqw;
+    border: 1.6px solid currentColor;
+    border-radius: 1.2cqw;
+    font-family: var(--font-sans);
+    font-size: 2.8cqw;
+    font-weight: 600;
+  }
+
+  .ic {
+    fill: currentColor;
     display: block;
   }
 
-  /* The cutout. Decorative, so it is hidden from assistive tech. */
-  .phone__island {
-    position: absolute;
-    inset-block-start: 4.2%;
-    inset-inline-start: 50%;
-    transform: translateX(-50%);
-    inline-size: 26%;
-    block-size: 2.1%;
-    min-block-size: 6px;
+  /* --- The capture itself ------------------------------------------- */
+
+  .phone__page {
+    flex: 1;
+    min-block-size: 0;
+    position: relative;
+    overflow: hidden;
+    background: var(--panel);
+  }
+
+  .phone__page :global(img),
+  .phone__page :global(video) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  /* --- Gesture bar --------------------------------------------------- */
+
+  .gesture {
+    justify-content: center;
+    block-size: 5cqw;
+  }
+
+  .gesture span {
+    inline-size: 35%;
+    block-size: 0.9cqw;
+    min-block-size: 2px;
     border-radius: 999px;
-    background: var(--ink);
+    background: #0a0a0a;
   }
 </style>

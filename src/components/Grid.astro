@@ -2,17 +2,19 @@
 /**
  * The home gallery.
  *
- * The problem this solves: the work is of wildly different shapes — portrait
- * illustrations, 9:19.5 phone recordings, 16:10 desktop captures, very wide
- * icon sheets. A grid of equal cells would crop all of that to fit one shape.
+ * Nearly every piece Bárbara supplies is composed square, so the gallery is
+ * a square grid: columns that fill the width at whatever count fits, rows
+ * whose height comes from the squares themselves. One piece can ask to be a
+ * feature, taking one column and two rows, which is the only way to make a
+ * phone mockup read larger than everything around it while every other tile
+ * stays on the same rhythm.
  *
- * So every piece keeps its own proportion and declares how many of the twelve
- * columns it takes. The row span each piece needs is then worked out here, at
- * build time, from its width and its proportion, against a small row unit —
- * which makes the pieces tessellate exactly instead of leaving the ragged
- * gaps a grid of mismatched heights normally leaves. No JavaScript, no
- * masonry library, and the reading order still runs across the page rather
- * than down the columns.
+ * Order is a rule rather than a list, so it still holds when pieces are
+ * added later. Two things decide it. Pieces are dealt from three tiers —
+ * the phone mockups lead, the project captures follow, and the illustrations
+ * and earlier craft work are filler — so the filler never opens the wall.
+ * And no two pale pieces are laid next to each other, because two white
+ * backgrounds side by side read as one wide empty tile with a seam.
  */
 import GridPiece from './GridPiece.astro';
 import type { CollectionEntry } from 'astro:content';
@@ -22,69 +24,80 @@ interface Props {
 }
 
 const { pieces } = Astro.props;
+type Piece = CollectionEntry<'grid'>;
 
-/* The geometry the row spans are computed against. These four numbers are
-   the contract: they must match the CSS below. */
-const COLS = 12;
-const GAP = 16; // px, both axes
-const ROW_UNIT = 8; // px
-const PAGE = 1120; // px, the page's max width
+const tierOf = (p: Piece) =>
+  p.data.device === 'phone' || p.data.device === 'baked'
+    ? 'lead'
+    : p.data.family === 'product' || p.data.family === 'system'
+      ? 'work'
+      : 'filler';
 
-const COL_W = (PAGE - GAP * (COLS - 1)) / COLS;
-
-function parseRatio(r: string): number {
-  const [w, h] = r.split('/').map((n) => parseFloat(n.trim()));
-  return h > 0 ? w / h : 1;
+/* A pinned piece is held at a chosen slot and the rest are dealt around it,
+   so one tile can be asked for at the top of the wall without the whole
+   gallery having to be listed by hand. */
+const slots: (Piece | undefined)[] = new Array(pieces.length).fill(undefined);
+const pinned = pieces
+  .filter((p) => typeof p.data.pin === 'number')
+  .sort((a, b) => (a.data.pin ?? 0) - (b.data.pin ?? 0));
+for (const p of pinned) {
+  let i = Math.min(Math.max((p.data.pin ?? 1) - 1, 0), pieces.length - 1);
+  while (slots[i]) i = (i + 1) % pieces.length; /* a taken slot falls through */
+  slots[i] = p;
 }
 
-/* A tile of height H spans n rows where n * ROW_UNIT + (n - 1) * GAP = H. */
-function rowSpan(span: number, ratio: string): number {
-  const width = span * COL_W + (span - 1) * GAP;
-  const height = width / parseRatio(ratio);
-  return Math.max(1, Math.round((height + GAP) / (ROW_UNIT + GAP)));
+const tiers: Record<string, Piece[]> = { lead: [], work: [], filler: [] };
+for (const p of pieces) if (!pinned.includes(p)) tiers[tierOf(p)].push(p);
+for (const list of Object.values(tiers)) list.sort((a, b) => a.data.order - b.data.order);
+
+const PATTERN = ['lead', 'work', 'filler', 'work'] as const;
+const ORDER = ['lead', 'work', 'filler'] as const;
+
+/* Take the first piece of this tier that does not repeat the last tone; fall
+   back to the first of any tier, and only then to whatever is left. */
+function take(tier: string, lastTone: string | undefined): Piece | undefined {
+  const pools = [tiers[tier], ...ORDER.map((t) => tiers[t])];
+  for (const pool of pools) {
+    const i = pool.findIndex((p) => p.data.tone !== 'light' || lastTone !== 'light');
+    if (i !== -1) return pool.splice(i, 1)[0];
+  }
+  for (const pool of pools) if (pool.length) return pool.shift();
+  return undefined;
 }
 
-const laid = pieces.map((p) => ({
-  piece: p,
-  rows: rowSpan(p.data.span, p.data.ratio),
-}));
+let lastTone: string | undefined;
+for (let i = 0, turn = 0; i < slots.length; i++) {
+  if (slots[i]) {
+    lastTone = slots[i]!.data.tone;
+    continue;
+  }
+  const next = take(PATTERN[turn++ % PATTERN.length], lastTone);
+  if (!next) break;
+  slots[i] = next;
+  lastTone = next.data.tone;
+}
+const laid = slots.filter(Boolean) as Piece[];
 ---
 
 <ul class="grid">
-  {
-    laid.map(({ piece, rows }) => (
-      <GridPiece piece={piece} rows={rows} />
-    ))
-  }
+  {laid.map((piece) => <GridPiece piece={piece} />)}
 </ul>
 
 <style>
   .grid {
+    --gap: clamp(0.75rem, 1.4vw, 1rem);
+
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-auto-rows: 8px;
-    gap: 16px;
-    /* Lets a short piece slot into a gap a tall neighbour left behind. */
+    /* As many columns as fit at a comfortable tile size, each an equal
+       share of the width. min(100%, …) keeps a single column from
+       overflowing a narrow phone. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--gap);
+    /* Lets a square slot into the space beside a feature rather than
+       leaving a hole. */
     grid-auto-flow: row dense;
     margin-block-start: clamp(1.75rem, 4vw, 2.5rem);
     padding: 0;
     list-style: none;
-  }
-
-  /* On a fluid page the build-time row spans no longer hold, so rows go back
-     to being sized by each piece's own proportion. */
-  @media (max-width: 60rem) {
-    .grid {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      grid-auto-rows: auto;
-      align-items: start;
-    }
-  }
-
-  @media (max-width: 34rem) {
-    .grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
   }
 </style>

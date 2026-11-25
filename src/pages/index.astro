@@ -6,12 +6,24 @@ import { getCollection } from 'astro:content';
 import { disciplines, facts, roles } from '../data/site';
 
 const writing = (await getCollection('writing'))
-  .sort((a, b) => b.data.date.localeCompare(a.data.date))
-  .slice(0, 3);
+  .filter((e) => e.data.kind !== 'Article')
+  .sort((a, b) => b.data.date.localeCompare(a.data.date));
 
 const pieces = (await getCollection('grid'))
   .filter((e) => !e.data.draft)
   .sort((a, b) => a.data.order - b.data.order);
+
+/* Roles and appearances share one list. Same three columns — where, what,
+   when — so a decade of work and the talks that came out of it read as one
+   career rather than two sections competing for the same glance. */
+const appearances = writing.map((e) => ({
+  org: e.data.venue.split(',')[0],
+  kind: e.data.kind.toLowerCase(),
+  title: e.data.title,
+  href: e.data.href,
+  lang: e.data.lang,
+  years: e.data.date.slice(0, 4),
+}));
 ---
 
 <Base>
@@ -54,9 +66,9 @@ const pieces = (await getCollection('grid'))
     </ul>
   </section>
 
-  <!-- Roles -->
+  <!-- Roles and appearances -->
   <section class="page section section--tight" aria-labelledby="roles-heading">
-    <h2 id="roles-heading" class="visually-hidden">Where I&rsquo;ve worked</h2>
+    <h2 id="roles-heading" class="visually-hidden">Where I&rsquo;ve worked, spoken and taught</h2>
 
     <ul class="roles">
       {
@@ -65,6 +77,20 @@ const pieces = (await getCollection('grid'))
             <p class="role__org">{r.org}</p>
             <p class="role__what meta">{r.what}</p>
             <p class="role__years meta">{r.years}</p>
+          </li>
+        ))
+      }
+      {
+        appearances.map((a) => (
+          <li class="role">
+            <p class="role__org">{a.org}</p>
+            <p class="role__what meta">
+              {a.kind} <span aria-hidden="true">&middot;</span>{' '}
+              <ExtLink href={a.href} lang={a.lang === 'Spanish' ? 'es' : undefined}>
+                {a.title}
+              </ExtLink>
+            </p>
+            <p class="role__years meta">{a.years}</p>
           </li>
         ))
       }
@@ -83,37 +109,6 @@ const pieces = (await getCollection('grid'))
     </div>
   </section>
 
-  <!-- Writing & talks -->
-  <section class="page section">
-    <div class="head-row">
-      <h2 id="writing-heading">Selected talks</h2>
-      <a class="meta head-row__more" href="/writing" aria-label="View more talks and writing">View more <span aria-hidden="true">→</span></a>
-    </div>
-
-    <ul class="notes" aria-labelledby="writing-heading">
-      {
-        writing.map((entry) => (
-          <li class="note">
-            <p class="meta note__where">
-              <span class="pill">{entry.data.kind}</span>
-              <span>
-                {entry.data.venue}
-                {entry.data.lang !== 'English' && <span> &middot; in {entry.data.lang}</span>}
-              </span>
-            </p>
-            <p class="note__title">
-              <ExtLink
-                href={entry.data.href}
-                lang={entry.data.lang === 'Spanish' ? 'es' : undefined}
-              >
-                {entry.data.title}
-              </ExtLink>
-            </p>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
 </Base>
 
 <style>
@@ -137,11 +132,30 @@ const pieces = (await getCollection('grid'))
   .disciplines {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 2rem;
+    align-items: center;
+    gap: 0.5rem 1.4rem;
     font-family: var(--font-mono);
     font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
     font-weight: 500;
     letter-spacing: -0.015em;
+  }
+
+  .disciplines li {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+  }
+
+  /* The separator is drawn, not typed: a dot with no text content is never
+     read out, so a screen reader hears nine disciplines rather than a
+     sentence peppered with middots. */
+  .disciplines li:not(:last-child)::after {
+    content: '';
+    inline-size: 3px;
+    block-size: 3px;
+    border-radius: 50%;
+    background: var(--ink);
+    opacity: 0.6;
   }
 
   .facts {
@@ -189,6 +203,12 @@ const pieces = (await getCollection('grid'))
     font-size: var(--step-small);
   }
 
+  /* Links in this list sit inside a line of plain text, so they keep that
+     line's weight instead of the semibold a standalone 16px link takes. */
+  .role__what :global(a) {
+    font-weight: 400;
+  }
+
   /* --- Section heads ---------------------------------------------- */
 
   .head-row {
@@ -211,46 +231,4 @@ const pieces = (await getCollection('grid'))
     text-decoration: underline;
   }
 
-  /* --- Notes ------------------------------------------------------ */
-
-  .note {
-    padding-block: 1.25rem;
-    display: grid;
-    gap: 0.35rem;
-  }
-
-  .note + .note {
-    border-block-start: 1px solid var(--rule-soft);
-  }
-
-  @media (min-width: 52rem) {
-    .note {
-      grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-      gap: 2rem;
-      align-items: baseline;
-    }
-  }
-
-  .note__where {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.65rem;
-    max-width: none;
-  }
-
-  .note__title {
-    font-family: var(--font-mono);
-    font-size: clamp(1.05rem, 1rem + 0.35vw, 1.22rem);
-    font-weight: 500;
-    letter-spacing: -0.015em;
-  }
-
-  .note__title a {
-    text-decoration: none;
-  }
-
-  .note__title a:hover {
-    text-decoration: underline;
-  }
 </style>

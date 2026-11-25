@@ -1,122 +1,179 @@
 ---
 /**
- * One piece of the home gallery: a still or a short loop, optionally sitting
- * inside a drawn phone.
+ * One piece of the home gallery: a still or a short loop, on a panel,
+ * optionally inside a drawn phone.
  *
- * Loops here are wallpaper, not content — muted, no audio track, no controls —
- * so the video is marked decorative and the piece's name is given in text
- * instead. Every loop also ships its first frame as an image: anyone whose
- * system asks for less motion gets that still, and so does anyone whose
- * browser refuses the video.
+ * Every piece sits on a panel. A phone mockup or a cut-out drawing on bare
+ * paper floats and pulls the eye away from the work; on a panel the gallery
+ * reads as one family of cards.
+ *
+ * Loops are wallpaper, not content — muted, no audio, no controls — so the
+ * video is marked decorative and the piece is named in text instead. Each
+ * loop also ships its first frame, which is what anyone asking their system
+ * for less motion sees, and anyone whose browser refuses the video.
  */
 import Phone from './Phone.astro';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   piece: CollectionEntry<'grid'>;
-  /* How many row units this piece takes at full width. Worked out in Grid
-     from the piece's span and proportion; only used on wide screens, where
-     the page width is known and the pieces can tessellate exactly. */
-  rows: number;
 }
 
-const { piece, rows } = Astro.props;
+const { piece } = Astro.props;
 const d = piece.data;
 const label = d.alt ?? d.title;
 const isPhone = d.device === 'phone';
-const isVideo = d.media === 'video';
+/* A mockup is a drawing of a handset with its screen knocked out. The loop
+   plays in the window behind it, so the frame's own corners and bezel sit
+   over the edges of the footage. */
+const isMockup = d.device === 'mockup' && Boolean(d.frame);
+const isVideo = d.media === 'video' && Boolean(d.src);
+
+/* Each family gets its own panel strength, which is most of what stops an
+   illustration from shouting next to a screenshot. */
+/* A piece sits on its own artwork's background where it has one, so an
+   illustration that is short of its slot grows into its own paper rather
+   than a foreign colour. Everything else gets the neutral panel. */
+const panel = d.bg;
+
+/* Only a piece that asks to be contained is inset on its panel. Each piece
+   declares its own file's exact proportion, so everything else fills its
+   tile edge to edge with nothing cropped and no border around it. */
+const inset = d.fit === 'contain' || isPhone;
+
+/* A loop ships in two containers so every browser gets one it accepts, and
+   `src` names the pair without an extension. Its first frame, saved beside
+   them, is the poster and the still. */
+const stem = isVideo && d.src ? d.src.replace(/\.(mp4|webm|mov)$/i, '') : null;
+const poster = d.poster ?? (stem ? `${stem}.webp` : undefined);
 ---
 
 <li
-  class:list={['piece', `span-${d.span}`, isPhone && 'piece--phone']}
-  style={`--ratio:${d.ratio};--rows:${rows};${d.bg ? `--piece-bg:${d.bg};` : ''}`}
+  class:list={[
+    'piece',
+    d.feature && 'piece--feature',
+    isPhone && 'piece--phone',
+    isMockup && 'piece--mockup',
+    inset && 'piece--inset',
+  ]}
+  style={panel ? `--piece-bg:${panel};` : undefined}
 >
-  <figure class:list={['piece__box', `fit-${d.fit}`]}>
-    <Fragment>
-      {
-        isPhone ? (
-          <Phone>
-            {isVideo ? (
-              <Fragment>
-                <video
-                  class="piece__video"
-                  src={d.src}
-                  poster={d.poster}
-                  autoplay
-                  loop
-                  muted
-                  playsinline
-                  disablepictureinpicture
-                  aria-hidden="true"
-                />
-                {d.poster && <img class="piece__still" src={d.poster} alt={label} />}
-              </Fragment>
-            ) : (
-              d.src && <img src={d.src} alt={label} loading="lazy" decoding="async" />
-            )}
-          </Phone>
-        ) : isVideo ? (
-          <Fragment>
+  <figure class="piece__box">
+    {
+      isMockup ? (
+        <div class="mockup">
+          <div class="mockup__screen">
             <video
               class="piece__video"
-              src={d.src}
-              poster={d.poster}
+              poster={poster}
               autoplay
               loop
               muted
               playsinline
               disablepictureinpicture
               aria-hidden="true"
-            />
-            {d.poster && <img class="piece__still" src={d.poster} alt={label} />}
-          </Fragment>
-        ) : (
-          d.src && <img src={d.src} alt={label} loading="lazy" decoding="async" />
-        )
-      }
-    </Fragment>
+            >
+              <source src={`${stem}.webm`} type="video/webm" />
+              <source src={`${stem}.mp4`} type="video/mp4" />
+            </video>
+            {poster && <img class="piece__still" src={poster} alt={label} />}
+          </div>
+          <img class="mockup__frame" src={d.frame} alt={poster ? '' : label} loading="lazy" />
+        </div>
+      ) : isPhone ? (
+        <Phone>
+          {isVideo ? (
+            <>
+              <video
+                    class="piece__video"
+                    poster={poster}
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    disablepictureinpicture
+                    aria-hidden="true"
+                  >
+                    <source src={`${stem}.webm`} type="video/webm" />
+                    <source src={`${stem}.mp4`} type="video/mp4" />
+                  </video>
+                  {poster && <img class="piece__still" src={poster} alt={label} />}
+            </>
+          ) : (
+            d.src && <img src={d.src} alt={label} loading="lazy" decoding="async" />
+          )}
+        </Phone>
+      ) : isVideo ? (
+        <>
+          <video
+            class="piece__video"
+            poster={poster}
+            autoplay
+            loop
+            muted
+            playsinline
+            disablepictureinpicture
+            aria-hidden="true"
+          >
+            <source src={`${stem}.webm`} type="video/webm" />
+            <source src={`${stem}.mp4`} type="video/mp4" />
+          </video>
+          {poster && <img class="piece__still" src={poster} alt={label} />}
+        </>
+      ) : (
+        d.src && <img src={d.src} alt={label} loading="lazy" decoding="async" />
+      )
+    }
 
-    {/* While a piece is still waiting for its artwork, the slot says what is
-        going in it rather than reading as a broken image. */}
-    {!d.src && <figcaption class="piece__pending meta">{d.title}</figcaption>}
+    {/* A slot still waiting for its artwork says what is going in it rather
+        than reading as a broken image. */}
+    {!d.src && <figcaption class="piece__pending meta"><span>{d.title}</span></figcaption>}
 
-    {/* The video is decorative, so the piece is named here instead. */}
-    {isVideo && d.src && !d.poster && <figcaption class="visually-hidden">{label}</figcaption>}
+    {isVideo && d.src && !poster && <figcaption class="visually-hidden">{label}</figcaption>}
   </figure>
 </li>
 
 <style>
+  /* Width in proportion to the piece's own shape, and growth in the same
+     proportion, so everything on a row ends at one height at any page width.
+     --w lets a piece ask for more of the row than its shape alone would. */
   .piece {
-    grid-column: span var(--span, 4);
+    margin: 0;
   }
 
-  /* Above this width the page is capped at 1120px, so the row span computed
-     at build time is exact and the pieces tessellate with no gaps. Below it
-     the page is fluid, so each piece simply takes the height its own
-     proportion asks for. */
-  @media (min-width: 60.0625rem) {
-    .piece {
-      grid-row: span var(--rows, 20);
+  /* A feature takes two rows. It carries no proportion of its own — it is
+     stretched across exactly the two rows the squares beside it define,
+     plus the gap between them. */
+  .piece--feature {
+    grid-row: span 2;
+  }
+
+  .piece--feature .piece__box {
+    aspect-ratio: auto;
+    block-size: 100%;
+  }
+
+  /* In a single column there is no square beside the feature to set the
+     height of its second row, so that row collapses and the feature with
+     it. Below that width it is simply another square. */
+  @media (max-width: 34rem) {
+    .piece--feature {
+      grid-row: span 1;
     }
-    .piece__box {
-      block-size: 100%;
+    .piece--feature .piece__box {
+      aspect-ratio: 1;
+      block-size: auto;
     }
   }
 
   .piece__box {
     position: relative;
     margin: 0;
-    aspect-ratio: var(--ratio);
+    inline-size: 100%;
+    aspect-ratio: 1;
     overflow: hidden;
-    border-radius: 2px;
-    background: var(--piece-bg, var(--placeholder));
-  }
-
-  .piece--phone .piece__box {
-    background: none;
-    overflow: visible;
-    display: flex;
-    justify-content: center;
+    border-radius: 3px;
+    background: var(--piece-bg, var(--panel));
   }
 
   .piece__box :global(img),
@@ -124,22 +181,76 @@ const isVideo = d.media === 'video';
     inline-size: 100%;
     block-size: 100%;
     display: block;
-  }
-
-  .fit-cover :global(img),
-  .fit-cover :global(video) {
     object-fit: cover;
   }
 
-  /* Anything with its own margins — an icon sheet, a logo, a poster — is
-     shown whole on a colour rather than cropped into the tile. */
-  .fit-contain :global(img),
-  .fit-contain :global(video) {
+  /* Inset pieces keep their whole shape on the panel instead of being
+     cropped to the tile. */
+  .piece--inset .piece__box {
+    padding: clamp(0.6rem, 4%, 2rem);
+  }
+
+  .piece--inset .piece__box :global(img),
+  .piece--inset .piece__box :global(video) {
     object-fit: contain;
   }
 
-  .fit-contain {
-    padding: clamp(0.75rem, 2.5%, 2rem);
+  /* The phone needs room below and beside it or it reads as cut off. */
+  .piece--phone .piece__box {
+    display: flex;
+    justify-content: center;
+    padding-block: clamp(0.75rem, 5%, 2.25rem);
+    padding-inline: clamp(0.75rem, 6%, 2.5rem);
+  }
+
+  /* A piece can sit on any colour its artwork happens to use, so this label
+     brings its own paper rather than trusting whatever is behind it. */
+  /* --- A drawn handset with the loop playing inside it ---------------
+     The window is where the mockup's screen fill was, measured from the
+     artwork itself: left 1.97%, top 12.35%, 95.94% wide, 84.53% tall. */
+
+  .mockup {
+    position: relative;
+    block-size: 100%;
+    inline-size: auto;
+    aspect-ratio: 813 / 1790;
+    max-inline-size: 100%;
+    margin-inline: auto;
+  }
+
+  .mockup__screen {
+    position: absolute;
+    inset-inline-start: 1.97%;
+    inset-block-start: 12.35%;
+    inline-size: 95.94%;
+    block-size: 84.53%;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .mockup__screen :global(video),
+  .mockup__screen :global(img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  /* The frame sits over the footage, so its corners and bezel clip it. */
+  .mockup__frame {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .piece--mockup .piece__box {
+    display: flex;
+    justify-content: center;
+    padding-block: clamp(0.6rem, 4%, 1.75rem);
+    padding-inline: clamp(0.6rem, 5%, 2rem);
   }
 
   .piece__pending {
@@ -149,13 +260,14 @@ const isVideo = d.media === 'video';
     place-content: center;
     padding: 1rem;
     text-align: center;
-    /* The tile's own tint sits under this text, so it takes the stronger ink
-       to stay above 4.5:1 on it. */
-    color: var(--ink-hover);
   }
 
-  .piece--phone .piece__pending {
-    inset: 12% 14%;
+  .piece__pending span {
+    display: inline-block;
+    padding: 0.4rem 0.75rem;
+    border-radius: 2px;
+    background: var(--paper);
+    color: var(--ink-hover);
   }
 
   /* The still sits under the loop and only surfaces when the loop is gone. */
@@ -170,29 +282,5 @@ const isVideo = d.media === 'video';
     .piece__still {
       display: block;
     }
-  }
-
-  /* Column spans. Three steps: 12 columns, then 6, then 2 on a phone. */
-  .span-2 { --span: 2; }
-  .span-3 { --span: 3; }
-  .span-4 { --span: 4; }
-  .span-5 { --span: 5; }
-  .span-6 { --span: 6; }
-  .span-7 { --span: 7; }
-  .span-8 { --span: 8; }
-  .span-9 { --span: 9; }
-  .span-10 { --span: 10; }
-  .span-12 { --span: 12; }
-
-  @media (max-width: 60rem) {
-    .span-2, .span-3, .span-4 { --span: 3; }
-    .span-5, .span-6, .span-7,
-    .span-8, .span-9, .span-10, .span-12 { --span: 6; }
-  }
-
-  @media (max-width: 34rem) {
-    .span-2, .span-3, .span-4 { --span: 1; }
-    .span-5, .span-6, .span-7,
-    .span-8, .span-9, .span-10, .span-12 { --span: 2; }
   }
 </style>

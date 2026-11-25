@@ -26,18 +26,19 @@ const year = (d: string) => d.slice(0, 4);
       {
         entries.map((entry) => (
           <li class="note">
-            <p class="meta note__year">{year(entry.data.date)}</p>
-            <div class="note__main">
-              <p class="note__title">
-                <ExtLink href={entry.data.href} lang={entry.data.lang === 'Spanish' ? 'es' : undefined}>
-                  {entry.data.title}
-                </ExtLink>
-              </p>
-            </div>
             <p class="meta note__where">
-              {entry.data.kind} &middot; {entry.data.venue}
-              {entry.data.lang !== 'English' && <span> &middot; in {entry.data.lang}</span>}
+              <span class="pill">{entry.data.kind}</span>
+              <span>
+                {entry.data.venue}
+                {entry.data.lang !== 'English' && <span> &middot; in {entry.data.lang}</span>}
+              </span>
             </p>
+            <p class="note__title">
+              <ExtLink href={entry.data.href} lang={entry.data.lang === 'Spanish' ? 'es' : undefined}>
+                {entry.data.title}
+              </ExtLink>
+            </p>
+            <p class="meta note__year">{year(entry.data.date)}</p>
           </li>
         ))
       }
@@ -57,12 +58,25 @@ const year = (d: string) => d.slice(0, 4);
     gap: 0.5rem;
   }
 
+  /* Kind and venue, then the title, then the year hard right — the same
+     three columns the home uses, so the two pages read the same way. */
   @media (min-width: 52rem) {
     .note {
-      grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 16rem);
+      grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, 4rem);
       gap: 2rem;
-      align-items: start;
+      align-items: baseline;
     }
+    .note__year {
+      text-align: end;
+    }
+  }
+
+  .note__where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.65rem;
+    max-width: none;
   }
 
   .note__title {

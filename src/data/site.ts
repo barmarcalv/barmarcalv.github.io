@@ -32,12 +32,24 @@ export const facts = ['10 years', '4 design systems', '300+ languages', 'WCAG 2.
 export const roles = [
   {
     org: 'Wikimedia Foundation',
-    what: 'design systems, product design, accessibility, internationalization',
+    what: 'design systems, product design, accessibility, internationalization, inclusive design, human–AI interaction, usability testing',
     years: '2021 — present',
   },
-  { org: 'Domestika', what: 'design systems, product design', years: '2021' },
-  { org: 'Bankinter', what: 'design systems, product design', years: '2018 — 2020' },
-  { org: 'Opentrends', what: 'product design, UX', years: '2016 — 2018' },
+  {
+    org: 'Domestika',
+    what: 'design systems, product design, accessibility, research',
+    years: '2021',
+  },
+  {
+    org: 'Bankinter',
+    what: 'design systems, product design, accessibility, research',
+    years: '2018 — 2020',
+  },
+  {
+    org: 'Opentrends',
+    what: 'product design, research, usability testing',
+    years: '2016 — 2018',
+  },
 ];
 
 export const links = {
