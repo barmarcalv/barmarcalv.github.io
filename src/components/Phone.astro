@@ -1,0 +1,67 @@
+---
+/**
+ * A phone drawn in CSS around a bare screen capture.
+ *
+ * Bárbara sends the screen on its own — no frame, no shadow, no background —
+ * so the capture stays sharp, the frame picks up the page's own ink and paper
+ * in either colour scheme, and the whole thing costs no bytes.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: cls } = Astro.props;
+---
+
+<div class:list={['phone', cls]}>
+  <div class="phone__screen">
+    <slot />
+  </div>
+  <span class="phone__island" aria-hidden="true"></span>
+</div>
+
+<style>
+  .phone {
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 2.6%;
+    border-radius: 13% / 6.2%;
+    background: var(--ink);
+    /* The bezel is the one place a little depth helps the screen read as a
+       screen; it stays subtle enough to survive dark mode. */
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--paper) 22%, transparent),
+      0 1px 2px color-mix(in srgb, var(--ink) 25%, transparent);
+  }
+
+  .phone__screen {
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+    border-radius: 11% / 5.4%;
+    background: var(--placeholder);
+  }
+
+  .phone__screen :global(img),
+  .phone__screen :global(video) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* The cutout. Decorative, so it is hidden from assistive tech. */
+  .phone__island {
+    position: absolute;
+    inset-block-start: 4.2%;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    inline-size: 26%;
+    block-size: 2.1%;
+    min-block-size: 6px;
+    border-radius: 999px;
+    background: var(--ink);
+  }
+</style>

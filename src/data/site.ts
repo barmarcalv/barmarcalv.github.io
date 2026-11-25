@@ -8,6 +8,38 @@ export const site = {
     'Senior Product Designer at the Wikimedia Foundation. Design systems, accessibility and internationalization. Based in Madrid.',
 };
 
+/**
+ * What Bárbara does, named plainly. No descriptions: the list is meant to be
+ * read in one glance, and the work underneath is what backs each word.
+ */
+export const disciplines = [
+  'Product design',
+  'Systems thinking',
+  'Design systems',
+  'Accessibility',
+  'Internationalization',
+  'Inclusive design',
+  'Human–AI interaction',
+  'Research & usability testing',
+  'Illustration',
+];
+
+/* The line that keeps the list above from reading as a skills blob. */
+export const facts = ['10 years', '4 design systems', '300+ languages', 'WCAG 2.2 AA'];
+
+/* Roles, most recent first. No titles, no descriptions — the point is that a
+   decade of work is visible in four lines. */
+export const roles = [
+  {
+    org: 'Wikimedia Foundation',
+    what: 'design systems, product design, accessibility, internationalization',
+    years: '2021 — present',
+  },
+  { org: 'Domestika', what: 'design systems, product design', years: '2021' },
+  { org: 'Bankinter', what: 'design systems, product design', years: '2018 — 2020' },
+  { org: 'Opentrends', what: 'product design, UX', years: '2016 — 2018' },
+];
+
 export const links = {
   email: 'barmarcal91@gmail.com',
   linkedin: 'https://www.linkedin.com/in/barmarcal/',

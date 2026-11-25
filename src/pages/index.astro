@@ -1,43 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
-import Frame from '../components/Frame.astro';
 import ExtLink from '../components/ExtLink.astro';
+import Grid from '../components/Grid.astro';
 import { getCollection } from 'astro:content';
-import { links } from '../data/site';
-
-// The home shows only the current Wikimedia work; /work has the rest.
-const work = (await getCollection('work'))
-  .filter((e) => !e.data.draft)
-  .sort((a, b) => a.data.order - b.data.order)
-  .slice(0, 2);
+import { disciplines, facts, roles } from '../data/site';
 
 const writing = (await getCollection('writing'))
   .sort((a, b) => b.data.date.localeCompare(a.data.date))
   .slice(0, 3);
 
-const illos = (await getCollection('gallery'))
-  .filter((e) => e.data.section === 'illustration')
+const pieces = (await getCollection('grid'))
+  .filter((e) => !e.data.draft)
   .sort((a, b) => a.data.order - b.data.order);
-
-// Where each piece of work can be seen. The earlier client work is under
-// agreement, so it gets a description instead of a link.
-const seeIt: Record<string, { label: string; href: string }[]> = {
-  codex: [{ label: 'Codex demo site', href: 'https://doc.wikimedia.org/codex/latest/' }],
-  'edit-check': [
-    { label: 'Edit Check', href: 'https://www.mediawiki.org/wiki/Help:Edit_check' },
-    {
-      label: 'Suggestion Mode',
-      href: 'https://www.mediawiki.org/wiki/VisualEditor/Suggestion_Mode',
-    },
-  ],
-  domestika: [{ label: 'Domestika', href: 'https://www.domestika.org/' }],
-  bankinter: [{ label: 'Bankinter', href: 'https://www.bankinter.com/' }],
-};
-
-const instead: Record<string, string> = {
-  'product-design':
-    'Web and app projects for online banking, food, events and tools for a regional government, among others.',
-};
 ---
 
 <Base>
@@ -64,43 +38,49 @@ const instead: Record<string, string> = {
         design systems, accessibility and internationalization, I focus on creating
         inclusive tools that help teams scale and make technology more human.
       </p>
-      <p class="quote">Tools change. Intention doesn&rsquo;t.</p>
     </div>
   </section>
 
-  <!-- Selected work -->
+  <!-- Disciplines -->
+  <section class="page section" aria-labelledby="disc-heading">
+    <h2 id="disc-heading" class="visually-hidden">Disciplines</h2>
+
+    <ul class="disciplines">
+      {disciplines.map((d) => <li>{d}</li>)}
+    </ul>
+
+    <ul class="facts meta">
+      {facts.map((f) => <li>{f}</li>)}
+    </ul>
+  </section>
+
+  <!-- Roles -->
+  <section class="page section section--tight" aria-labelledby="roles-heading">
+    <h2 id="roles-heading" class="visually-hidden">Where I&rsquo;ve worked</h2>
+
+    <ul class="roles">
+      {
+        roles.map((r) => (
+          <li class="role">
+            <p class="role__org">{r.org}</p>
+            <p class="role__what meta">{r.what}</p>
+            <p class="role__years meta">{r.years}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Selected work: the gallery -->
   <section class="page section">
     <div class="head-row">
       <h2 id="work-heading">Selected work</h2>
       <a class="meta head-row__more" href="/work" aria-label="View more work">View more <span aria-hidden="true">→</span></a>
     </div>
 
-    <ul class="cases" aria-labelledby="work-heading">
-      {
-        work.map((entry) => (
-          <li class="case">
-            <div class="case__head">
-              <h3 class="case__title">{entry.data.title}</h3>
-              <p class="meta case__meta">
-                {entry.data.org} &middot; {entry.data.years}
-              </p>
-            </div>
-
-            <div class="case__body">
-              <p class="case__tagline">{entry.data.tagline}</p>
-
-              {instead[entry.id] && <p class="case__note">{instead[entry.id]}</p>}
-
-              {seeIt[entry.id] && (
-                <p class="meta case__links extlinks">
-                  {seeIt[entry.id].map((l) => <ExtLink href={l.href}>{l.label}</ExtLink>)}
-                </p>
-              )}
-            </div>
-          </li>
-        ))
-      }
-    </ul>
+    <div aria-labelledby="work-heading">
+      <Grid pieces={pieces} />
+    </div>
   </section>
 
   <!-- Writing & talks -->
@@ -134,38 +114,6 @@ const instead: Record<string, string> = {
       }
     </ul>
   </section>
-
-  <!-- Illustrations -->
-  <section class="page section">
-    <div class="head-row">
-      <h2 id="illo-heading">Illustrations</h2>
-      <a class="meta head-row__more" href="/illustration" aria-label="View more illustrations">View more <span aria-hidden="true">→</span></a>
-    </div>
-
-    <p class="intro">
-      I studied Fine Arts before working as a product designer, and I never stopped
-      drawing. Prints, cards and commissions, made as{' '}
-      <a href={links.instagram} target="_blank" rel="noopener noreferrer"
-        >Be Mart<span class="visually-hidden">(opens in a new tab)</span></a>.
-    </p>
-
-    <div class="strip" role="region" aria-labelledby="illo-heading" tabindex="0">
-      <ul>
-        {
-          illos.map((p) => (
-            <li>
-              <Frame
-                src={p.data.image}
-                alt={p.data.alt ?? p.data.title}
-                ratio={p.data.ratio}
-              />
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-
-  </section>
 </Base>
 
 <style>
@@ -177,15 +125,75 @@ const instead: Record<string, string> = {
     margin-block-start: clamp(1.75rem, 4vw, 2.75rem);
   }
 
-  .hero .quote {
-    margin-block-start: 2rem;
+  .section--tight {
+    padding-block-start: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  /* --- Disciplines -------------------------------------------------
+     A plain list, read in one glance. The separators are drawn by the
+     layout rather than typed, so a screen reader hears nine items and
+     not a sentence full of middots. */
+
+  .disciplines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    font-family: var(--font-mono);
+    font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+    margin-block-start: 1.5rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--rule);
+  }
+
+  .facts li + li::before {
+    content: '·';
+    margin-inline-end: 1.25rem;
+    color: var(--rule);
+  }
+
+  /* --- Roles -------------------------------------------------------- */
+
+  .roles {
+    border-block-start: 1px solid var(--rule);
+  }
+
+  .role {
+    display: grid;
+    gap: 0.15rem;
+    padding-block: 0.9rem;
+    border-block-end: 1px solid var(--rule-soft);
+  }
+
+  @media (min-width: 48rem) {
+    .role {
+      grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) minmax(0, 9rem);
+      gap: 1.5rem;
+      align-items: baseline;
+    }
+    .role__years {
+      text-align: end;
+    }
+  }
+
+  .role__org {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: var(--step-small);
   }
 
   /* --- Section heads ---------------------------------------------- */
 
   .head-row {
     display: flex;
-    flex-wrap: wrap; /* at 40px the heading needs the whole line on a phone */
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem 1rem;
@@ -203,54 +211,6 @@ const instead: Record<string, string> = {
     text-decoration: underline;
   }
 
-  .intro {
-    margin-block-start: 1.5rem;
-  }
-
-  /* --- Cases: text only ------------------------------------------- */
-
-  .case {
-    display: grid;
-    gap: 0.75rem;
-    align-items: start;
-    padding-block: clamp(1.5rem, 3.5vw, 2.25rem);
-  }
-
-  .case + .case {
-    border-block-start: 1px solid var(--rule-soft);
-  }
-
-  @media (min-width: 52rem) {
-    .case {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-      gap: 3rem;
-    }
-  }
-
-  .case__title {
-    font-family: var(--font-mono);
-    font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.9rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  .case__meta {
-    margin-block-start: 0.5rem;
-  }
-
-  .case__tagline {
-    font-size: clamp(1.05rem, 1rem + 0.3vw, 1.18rem);
-  }
-
-  .case__note {
-    margin-block-start: 0.65rem;
-  }
-
-  .case__links {
-    margin-block-start: 1rem;
-  }
-
-
   /* --- Notes ------------------------------------------------------ */
 
   .note {
@@ -265,8 +225,6 @@ const instead: Record<string, string> = {
 
   @media (min-width: 52rem) {
     .note {
-      /* auto takes the widest row's natural width when there is room, so
-         the venue stays on one line, and shrinks when there isn't. */
       grid-template-columns: minmax(0, auto) minmax(0, 1fr);
       gap: 2rem;
       align-items: baseline;
@@ -295,36 +253,4 @@ const instead: Record<string, string> = {
   .note__title a:hover {
     text-decoration: underline;
   }
-
-  /* --- Illustration strip ------------------------------------------
-     A scroll-snapping row rather than a carousel: no JavaScript, it
-     scrolls with a trackpad, a finger or the arrow keys, and it never
-     hides a piece behind a "next" button. */
-
-  .strip {
-    margin-block-start: clamp(1.75rem, 4vw, 2.5rem);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
-    scrollbar-color: var(--rule) transparent;
-    padding-block-end: 1rem;
-  }
-
-  .strip:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 4px;
-  }
-
-  .strip ul {
-    display: flex;
-    gap: clamp(0.75rem, 2vw, 1.5rem);
-    width: max-content;
-  }
-
-  .strip li {
-    flex: 0 0 clamp(11rem, 26vw, 16rem);
-    scroll-snap-align: start;
-  }
-
 </style>

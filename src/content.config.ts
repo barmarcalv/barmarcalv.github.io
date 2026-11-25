@@ -52,4 +52,34 @@ const gallery = defineCollection({
   }),
 });
 
-export const collections = { work, writing, gallery };
+/**
+ * The home gallery. Each piece declares how many of the 12 columns it takes
+ * and its own true proportion, so an icon sheet, a phone recording and a
+ * portrait illustration can share a grid without any of them being cropped
+ * to fit someone else's shape.
+ */
+const grid = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/grid' }),
+  schema: z.object({
+    title: z.string(),
+    alt: z.string().optional(),
+    /* image | video */
+    media: z.enum(['image', 'video']).default('image'),
+    src: z.string().optional(),
+    /* First frame, shown while a video loads and if it cannot play. */
+    poster: z.string().optional(),
+    /* Columns out of 12. */
+    span: z.number().min(2).max(12).default(4),
+    ratio: z.string().default('4 / 5'),
+    /* contain + bg for anything with its own margins: icon sheets, logos. */
+    fit: z.enum(['cover', 'contain']).default('cover'),
+    bg: z.string().optional(),
+    /* Wraps a bare phone screen in a drawn frame. */
+    device: z.enum(['none', 'phone']).default('none'),
+    href: z.string().optional(),
+    order: z.number().default(50),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { work, writing, gallery, grid };

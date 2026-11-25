@@ -1,0 +1,90 @@
+---
+/**
+ * The home gallery.
+ *
+ * The problem this solves: the work is of wildly different shapes — portrait
+ * illustrations, 9:19.5 phone recordings, 16:10 desktop captures, very wide
+ * icon sheets. A grid of equal cells would crop all of that to fit one shape.
+ *
+ * So every piece keeps its own proportion and declares how many of the twelve
+ * columns it takes. The row span each piece needs is then worked out here, at
+ * build time, from its width and its proportion, against a small row unit —
+ * which makes the pieces tessellate exactly instead of leaving the ragged
+ * gaps a grid of mismatched heights normally leaves. No JavaScript, no
+ * masonry library, and the reading order still runs across the page rather
+ * than down the columns.
+ */
+import GridPiece from './GridPiece.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  pieces: CollectionEntry<'grid'>[];
+}
+
+const { pieces } = Astro.props;
+
+/* The geometry the row spans are computed against. These four numbers are
+   the contract: they must match the CSS below. */
+const COLS = 12;
+const GAP = 16; // px, both axes
+const ROW_UNIT = 8; // px
+const PAGE = 1120; // px, the page's max width
+
+const COL_W = (PAGE - GAP * (COLS - 1)) / COLS;
+
+function parseRatio(r: string): number {
+  const [w, h] = r.split('/').map((n) => parseFloat(n.trim()));
+  return h > 0 ? w / h : 1;
+}
+
+/* A tile of height H spans n rows where n * ROW_UNIT + (n - 1) * GAP = H. */
+function rowSpan(span: number, ratio: string): number {
+  const width = span * COL_W + (span - 1) * GAP;
+  const height = width / parseRatio(ratio);
+  return Math.max(1, Math.round((height + GAP) / (ROW_UNIT + GAP)));
+}
+
+const laid = pieces.map((p) => ({
+  piece: p,
+  rows: rowSpan(p.data.span, p.data.ratio),
+}));
+---
+
+<ul class="grid">
+  {
+    laid.map(({ piece, rows }) => (
+      <GridPiece piece={piece} rows={rows} />
+    ))
+  }
+</ul>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: 8px;
+    gap: 16px;
+    /* Lets a short piece slot into a gap a tall neighbour left behind. */
+    grid-auto-flow: row dense;
+    margin-block-start: clamp(1.75rem, 4vw, 2.5rem);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* On a fluid page the build-time row spans no longer hold, so rows go back
+     to being sized by each piece's own proportion. */
+  @media (max-width: 60rem) {
+    .grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-auto-rows: auto;
+      align-items: start;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+</style>

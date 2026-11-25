@@ -1,13 +1,13 @@
 ---
 title: 'Bankinter'
-tagline: 'Design system for a bank'
+tagline: 'A system built on a brand redesign, inside a bank'
 org: 'Bankinter'
 role: 'Design System & Product Designer'
 years: '2018 — 2020'
-order: 4
-summary: 'I worked on the design system for web and app at Bankinter, built on top of the bank’s new brand identity and held to the consistency a financial product needs.'
+order: 8
+summary: "Designed and consolidated Bankinter's web and app design system, built around the company's new brand redesign to ensure cross-platform consistency and scalability — with the constraints a regulated product brings."
 cover: '/img/work/bankinter.webp'
-coverAlt: 'The Bankinter design system: brand colour palette, layout grid and button styles'
+coverAlt: 'Screens and components from the Bankinter design system'
 links:
   - label: 'Bankinter'
     href: 'https://www.bankinter.com/'

@@ -1,0 +1,198 @@
+---
+/**
+ * One piece of the home gallery: a still or a short loop, optionally sitting
+ * inside a drawn phone.
+ *
+ * Loops here are wallpaper, not content — muted, no audio track, no controls —
+ * so the video is marked decorative and the piece's name is given in text
+ * instead. Every loop also ships its first frame as an image: anyone whose
+ * system asks for less motion gets that still, and so does anyone whose
+ * browser refuses the video.
+ */
+import Phone from './Phone.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  piece: CollectionEntry<'grid'>;
+  /* How many row units this piece takes at full width. Worked out in Grid
+     from the piece's span and proportion; only used on wide screens, where
+     the page width is known and the pieces can tessellate exactly. */
+  rows: number;
+}
+
+const { piece, rows } = Astro.props;
+const d = piece.data;
+const label = d.alt ?? d.title;
+const isPhone = d.device === 'phone';
+const isVideo = d.media === 'video';
+---
+
+<li
+  class:list={['piece', `span-${d.span}`, isPhone && 'piece--phone']}
+  style={`--ratio:${d.ratio};--rows:${rows};${d.bg ? `--piece-bg:${d.bg};` : ''}`}
+>
+  <figure class:list={['piece__box', `fit-${d.fit}`]}>
+    <Fragment>
+      {
+        isPhone ? (
+          <Phone>
+            {isVideo ? (
+              <Fragment>
+                <video
+                  class="piece__video"
+                  src={d.src}
+                  poster={d.poster}
+                  autoplay
+                  loop
+                  muted
+                  playsinline
+                  disablepictureinpicture
+                  aria-hidden="true"
+                />
+                {d.poster && <img class="piece__still" src={d.poster} alt={label} />}
+              </Fragment>
+            ) : (
+              d.src && <img src={d.src} alt={label} loading="lazy" decoding="async" />
+            )}
+          </Phone>
+        ) : isVideo ? (
+          <Fragment>
+            <video
+              class="piece__video"
+              src={d.src}
+              poster={d.poster}
+              autoplay
+              loop
+              muted
+              playsinline
+              disablepictureinpicture
+              aria-hidden="true"
+            />
+            {d.poster && <img class="piece__still" src={d.poster} alt={label} />}
+          </Fragment>
+        ) : (
+          d.src && <img src={d.src} alt={label} loading="lazy" decoding="async" />
+        )
+      }
+    </Fragment>
+
+    {/* While a piece is still waiting for its artwork, the slot says what is
+        going in it rather than reading as a broken image. */}
+    {!d.src && <figcaption class="piece__pending meta">{d.title}</figcaption>}
+
+    {/* The video is decorative, so the piece is named here instead. */}
+    {isVideo && d.src && !d.poster && <figcaption class="visually-hidden">{label}</figcaption>}
+  </figure>
+</li>
+
+<style>
+  .piece {
+    grid-column: span var(--span, 4);
+  }
+
+  /* Above this width the page is capped at 1120px, so the row span computed
+     at build time is exact and the pieces tessellate with no gaps. Below it
+     the page is fluid, so each piece simply takes the height its own
+     proportion asks for. */
+  @media (min-width: 60.0625rem) {
+    .piece {
+      grid-row: span var(--rows, 20);
+    }
+    .piece__box {
+      block-size: 100%;
+    }
+  }
+
+  .piece__box {
+    position: relative;
+    margin: 0;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--piece-bg, var(--placeholder));
+  }
+
+  .piece--phone .piece__box {
+    background: none;
+    overflow: visible;
+    display: flex;
+    justify-content: center;
+  }
+
+  .piece__box :global(img),
+  .piece__box :global(video) {
+    inline-size: 100%;
+    block-size: 100%;
+    display: block;
+  }
+
+  .fit-cover :global(img),
+  .fit-cover :global(video) {
+    object-fit: cover;
+  }
+
+  /* Anything with its own margins — an icon sheet, a logo, a poster — is
+     shown whole on a colour rather than cropped into the tile. */
+  .fit-contain :global(img),
+  .fit-contain :global(video) {
+    object-fit: contain;
+  }
+
+  .fit-contain {
+    padding: clamp(0.75rem, 2.5%, 2rem);
+  }
+
+  .piece__pending {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    padding: 1rem;
+    text-align: center;
+    /* The tile's own tint sits under this text, so it takes the stronger ink
+       to stay above 4.5:1 on it. */
+    color: var(--ink-hover);
+  }
+
+  .piece--phone .piece__pending {
+    inset: 12% 14%;
+  }
+
+  /* The still sits under the loop and only surfaces when the loop is gone. */
+  .piece__still {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .piece__video {
+      display: none;
+    }
+    .piece__still {
+      display: block;
+    }
+  }
+
+  /* Column spans. Three steps: 12 columns, then 6, then 2 on a phone. */
+  .span-2 { --span: 2; }
+  .span-3 { --span: 3; }
+  .span-4 { --span: 4; }
+  .span-5 { --span: 5; }
+  .span-6 { --span: 6; }
+  .span-7 { --span: 7; }
+  .span-8 { --span: 8; }
+  .span-9 { --span: 9; }
+  .span-10 { --span: 10; }
+  .span-12 { --span: 12; }
+
+  @media (max-width: 60rem) {
+    .span-2, .span-3, .span-4 { --span: 3; }
+    .span-5, .span-6, .span-7,
+    .span-8, .span-9, .span-10, .span-12 { --span: 6; }
+  }
+
+  @media (max-width: 34rem) {
+    .span-2, .span-3, .span-4 { --span: 1; }
+    .span-5, .span-6, .span-7,
+    .span-8, .span-9, .span-10, .span-12 { --span: 2; }
+  }
+</style>
