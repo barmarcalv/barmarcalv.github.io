@@ -59,6 +59,19 @@ def main() -> int:
         page.write_text(rewrite(page.read_text(encoding="utf-8"), depth), encoding="utf-8")
         count += 1
 
+    # The stylesheets ask for their webfonts at /_astro/ too. Those sit in
+    # the same folder as the stylesheet, so the path is simply the filename
+    # — without this the fonts all miss and the page falls back to a system
+    # serif, which reads as the typography having been changed.
+    fonts = 0
+    for sheet in OUT.rglob("*.css"):
+        text = sheet.read_text(encoding="utf-8")
+        fixed = re.sub(r"url\(/_astro/", "url(", text)
+        if fixed != text:
+            sheet.write_text(fixed, encoding="utf-8")
+            fonts += len(re.findall(r"url\(/_astro/", text))
+    print(f"{fonts} font urls made relative")
+
     left = sum(
         len(re.findall(r'(?:href|src)="/[^"]*"', p.read_text(encoding="utf-8")))
         for p in OUT.rglob("*.html")
