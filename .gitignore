@@ -24,3 +24,6 @@ pnpm-debug.log*
 
 # originales sin procesar (no se publican)
 _incoming/
+
+# local preview build
+dist-local/
