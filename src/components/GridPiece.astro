@@ -51,12 +51,13 @@ const poster = d.poster ?? (stem ? `${stem}.webp` : undefined);
 <li
   class:list={[
     'piece',
-    d.feature && 'piece--feature',
     isPhone && 'piece--phone',
     isMockup && 'piece--mockup',
     inset && 'piece--inset',
   ]}
-  style={panel ? `--piece-bg:${panel};` : undefined}
+  style={[panel && `--piece-bg:${panel}`, d.ar && `--ar:${d.ar}`]
+    .filter(Boolean)
+    .join(';')}
 >
   <figure class="piece__box">
     {
@@ -141,36 +142,12 @@ const poster = d.poster ?? (stem ? `${stem}.webp` : undefined);
     margin: 0;
   }
 
-  /* A feature takes two rows. It carries no proportion of its own — it is
-     stretched across exactly the two rows the squares beside it define,
-     plus the gap between them. */
-  .piece--feature {
-    grid-row: span 2;
-  }
-
-  .piece--feature .piece__box {
-    aspect-ratio: auto;
-    block-size: 100%;
-  }
-
-  /* In a single column there is no square beside the feature to set the
-     height of its second row, so that row collapses and the feature with
-     it. Below that width it is simply another square. */
-  @media (max-width: 34rem) {
-    .piece--feature {
-      grid-row: span 1;
-    }
-    .piece--feature .piece__box {
-      aspect-ratio: 1;
-      block-size: auto;
-    }
-  }
-
+  /* Square unless the piece declares a proportion of its own. */
   .piece__box {
     position: relative;
     margin: 0;
     inline-size: 100%;
-    aspect-ratio: 1;
+    aspect-ratio: var(--ar, 1);
     overflow: hidden;
     border-radius: 3px;
     background: var(--piece-bg, var(--panel));

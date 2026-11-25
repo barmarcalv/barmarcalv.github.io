@@ -58,10 +58,10 @@ const gallery = defineCollection({
 });
 
 /**
- * The home gallery. Each piece declares how many of the 12 columns it takes
- * and its own true proportion, so an icon sheet, a phone recording and a
- * portrait illustration can share a grid without any of them being cropped
- * to fit someone else's shape.
+ * The home gallery. The square pieces come first, in the order their own
+ * `order` gives, and the pieces that keep their true proportion close the
+ * wall in one justified strip, so an illustration drawn tall is not cropped
+ * square to sit in the grid.
  */
 const grid = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/grid' }),
@@ -73,32 +73,26 @@ const grid = defineCollection({
     src: z.string().optional(),
     /* First frame, shown while a video loads and if it cannot play. */
     poster: z.string().optional(),
-    /* A feature takes one column and two rows: the only way to make one
-       piece read larger while everything else keeps the same rhythm. */
-    feature: z.boolean().default(false),
-    /* Pale pieces are kept apart, because two white backgrounds side by
-       side read as one wide empty tile with a seam down it. */
-    tone: z.enum(['light', 'dark']).default('light'),
-    /* What kind of work this is. The gallery interleaves the families so
-       two illustrations never land side by side, however many are added. */
-    family: z.enum(['product', 'system', 'craft', 'illustration']).default('product'),
+    /* square sits in the grid. natural keeps the artwork's own proportion
+       and joins the strip at the foot of the wall, where a row of pieces
+       share one height at whatever widths their shapes ask for. */
+    shape: z.enum(['square', 'natural']).default('square'),
+    /* Width over height of the artwork, needed only by a natural piece:
+       it is what decides that piece's share of its row. */
+    ar: z.number().optional(),
     /* contain insets the piece on its panel; cover fills the tile. */
     fit: z.enum(['cover', 'contain']).default('cover'),
     /* Every piece sits on a panel, so nothing floats on bare paper. */
     bg: z.string().optional(),
     /* phone wraps a bare screen capture in a drawn handset. baked means the
-       artwork already has a device in it, so no frame is drawn — but it still
-       leads the gallery, because a phone mockup is the thing worth opening on. */
+       artwork already has a device in it, so no frame is drawn. */
     device: z.enum(['none', 'phone', 'baked', 'mockup']).default('none'),
     /* With device: mockup, this image is laid over the loop and the loop
        plays in the window its screen fill left behind. */
     frame: z.string().optional(),
     href: z.string().optional(),
+    /* The gallery is laid out in this order, lowest first. */
     order: z.number().default(50),
-    /* A 1-based slot this piece must occupy, counting across the laid-out
-       gallery. The dealer fills everything around it, so one piece can be
-       held at the top of the wall without the rest being listed by hand. */
-    pin: z.number().optional(),
     draft: z.boolean().default(false),
   }),
 });

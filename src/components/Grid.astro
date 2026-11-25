@@ -2,19 +2,15 @@
 /**
  * The home gallery.
  *
- * Nearly every piece Bárbara supplies is composed square, so the gallery is
- * a square grid: columns that fill the width at whatever count fits, rows
- * whose height comes from the squares themselves. One piece can ask to be a
- * feature, taking one column and two rows, which is the only way to make a
- * phone mockup read larger than everything around it while every other tile
- * stays on the same rhythm.
+ * Two shapes of wall, one after the other. Most pieces are composed square,
+ * so they sit in a grid of columns that fill the width at whatever count
+ * fits, with the row height coming from the squares themselves. The pieces
+ * drawn tall keep their own proportion instead, and close the gallery in a
+ * strip where each one takes the share of the row its shape asks for — so
+ * a portrait illustration is never cropped square to keep the grid tidy.
  *
- * Order is a rule rather than a list, so it still holds when pieces are
- * added later. Two things decide it. Pieces are dealt from three tiers —
- * the phone mockups lead, the project captures follow, and the illustrations
- * and earlier craft work are filler — so the filler never opens the wall.
- * And no two pale pieces are laid next to each other, because two white
- * backgrounds side by side read as one wide empty tile with a seam.
+ * Order is whatever each piece's `order` says. A new piece needs a number;
+ * it does not need anything here to change.
  */
 import GridPiece from './GridPiece.astro';
 import type { CollectionEntry } from 'astro:content';
@@ -24,80 +20,74 @@ interface Props {
 }
 
 const { pieces } = Astro.props;
-type Piece = CollectionEntry<'grid'>;
 
-const tierOf = (p: Piece) =>
-  p.data.device === 'phone' || p.data.device === 'baked'
-    ? 'lead'
-    : p.data.family === 'product' || p.data.family === 'system'
-      ? 'work'
-      : 'filler';
-
-/* A pinned piece is held at a chosen slot and the rest are dealt around it,
-   so one tile can be asked for at the top of the wall without the whole
-   gallery having to be listed by hand. */
-const slots: (Piece | undefined)[] = new Array(pieces.length).fill(undefined);
-const pinned = pieces
-  .filter((p) => typeof p.data.pin === 'number')
-  .sort((a, b) => (a.data.pin ?? 0) - (b.data.pin ?? 0));
-for (const p of pinned) {
-  let i = Math.min(Math.max((p.data.pin ?? 1) - 1, 0), pieces.length - 1);
-  while (slots[i]) i = (i + 1) % pieces.length; /* a taken slot falls through */
-  slots[i] = p;
-}
-
-const tiers: Record<string, Piece[]> = { lead: [], work: [], filler: [] };
-for (const p of pieces) if (!pinned.includes(p)) tiers[tierOf(p)].push(p);
-for (const list of Object.values(tiers)) list.sort((a, b) => a.data.order - b.data.order);
-
-const PATTERN = ['lead', 'work', 'filler', 'work'] as const;
-const ORDER = ['lead', 'work', 'filler'] as const;
-
-/* Take the first piece of this tier that does not repeat the last tone; fall
-   back to the first of any tier, and only then to whatever is left. */
-function take(tier: string, lastTone: string | undefined): Piece | undefined {
-  const pools = [tiers[tier], ...ORDER.map((t) => tiers[t])];
-  for (const pool of pools) {
-    const i = pool.findIndex((p) => p.data.tone !== 'light' || lastTone !== 'light');
-    if (i !== -1) return pool.splice(i, 1)[0];
-  }
-  for (const pool of pools) if (pool.length) return pool.shift();
-  return undefined;
-}
-
-let lastTone: string | undefined;
-for (let i = 0, turn = 0; i < slots.length; i++) {
-  if (slots[i]) {
-    lastTone = slots[i]!.data.tone;
-    continue;
-  }
-  const next = take(PATTERN[turn++ % PATTERN.length], lastTone);
-  if (!next) break;
-  slots[i] = next;
-  lastTone = next.data.tone;
-}
-const laid = slots.filter(Boolean) as Piece[];
+const laid = [...pieces].sort((a, b) => a.data.order - b.data.order);
+const squares = laid.filter((p) => p.data.shape !== 'natural');
+const strip = laid.filter((p) => p.data.shape === 'natural');
 ---
 
-<ul class="grid">
-  {laid.map((piece) => <GridPiece piece={piece} />)}
-</ul>
+{
+  squares.length > 0 && (
+    <ul class="grid">
+      {squares.map((piece) => (
+        <GridPiece piece={piece} />
+      ))}
+    </ul>
+  )
+}
+
+{
+  strip.length > 0 && (
+    <ul class="strip">
+      {strip.map((piece) => (
+        <GridPiece piece={piece} />
+      ))}
+    </ul>
+  )
+}
 
 <style>
-  .grid {
+  .grid,
+  .strip {
     --gap: clamp(0.75rem, 1.4vw, 1rem);
 
+    margin-block-start: clamp(1.75rem, 4vw, 2.5rem);
+    padding: 0;
+    list-style: none;
+  }
+
+  .grid {
     display: grid;
     /* As many columns as fit at a comfortable tile size, each an equal
        share of the width. min(100%, …) keeps a single column from
        overflowing a narrow phone. */
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
     gap: var(--gap);
-    /* Lets a square slot into the space beside a feature rather than
-       leaving a hole. */
-    grid-auto-flow: row dense;
-    margin-block-start: clamp(1.75rem, 4vw, 2.5rem);
-    padding: 0;
-    list-style: none;
+  }
+
+  /* Width in proportion to the piece's own shape, and growth in the same
+     proportion, so every piece on a row ends at exactly one height at any
+     page width — and the row fills the width with nothing left over. */
+  .strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+  }
+
+  .strip > :global(.piece) {
+    flex-grow: var(--ar, 1);
+    flex-basis: calc(var(--ar, 1) * 14rem);
+    min-inline-size: 0;
+  }
+
+  /* Narrower than the strip's own content, four pieces would either wrap
+     three-and-one — leaving the last one stranded at full width — or shrink
+     to stamps. Two columns instead, each piece still on its own proportion. */
+  @media (max-width: 56rem) {
+    .strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
   }
 </style>
