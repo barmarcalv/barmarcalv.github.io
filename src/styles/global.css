@@ -49,8 +49,11 @@
 
   --flow: 1.15rem;
   /* 56px on a phone, 100px from about 1430px up, so the facts line is
-     still on the first screen of a laptop. */
+     still on the first screen of a laptop. Sections carry half of it on
+     each side of the rule that separates them, so the rule sits in the
+     middle of the gap and the gap itself is unchanged. */
   --section-gap: clamp(3.5rem, 7vw, 6.25rem);
+  --section-half: calc(var(--section-gap) / 2);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -207,8 +210,14 @@ hr {
   margin-block-start: 2rem;
 }
 
+/* Each section opens on a rule that runs the full width of the page, from
+   the rail to the edge — the same line the footer draws — with the same
+   space above and below it, so the rule reads as a divide rather than as
+   the lid of whatever follows. The rule belongs to the section, so the
+   content inside stays within .page. */
 .section {
-  padding-block-start: var(--section-gap);
+  padding-block: var(--section-half);
+  border-block-start: 1px solid var(--rule);
 }
 
 /* --- Small caps label ------------------------------------------- */

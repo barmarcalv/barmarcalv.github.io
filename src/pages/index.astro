@@ -32,7 +32,8 @@ const appearances = writing.map((e) => ({
 
 <Base>
   <!-- Hero -->
-  <section class="page hero">
+  <section class="hero">
+    <div class="page">
     <h1>Hola! I&rsquo;m Bárbara Martínez</h1>
 
     <div class="flow hero__body">
@@ -55,10 +56,13 @@ const appearances = writing.map((e) => ({
         inclusive tools that help teams scale and make technology more human.
       </p>
     </div>
+    </div>
   </section>
 
-  <!-- Disciplines -->
-  <section class="page section" aria-labelledby="disc-heading">
+  <!-- Disciplines and roles are one module: one rule opens them, and the
+       roles follow the disciplines with nothing drawn between. -->
+  <section class="section section--joined" aria-labelledby="disc-heading">
+    <div class="page">
     <h2 id="disc-heading" class="visually-hidden">Disciplines</h2>
 
     <ul class="facts meta">
@@ -68,10 +72,12 @@ const appearances = writing.map((e) => ({
     <ul class="disciplines">
       {disciplines.map((d) => <li>{d}</li>)}
     </ul>
+    </div>
   </section>
 
   <!-- Roles and appearances -->
-  <section class="page section section--tight" aria-labelledby="roles-heading">
+  <section class="section section--tight" aria-labelledby="roles-heading">
+    <div class="page">
     <h2 id="roles-heading" class="visually-hidden">Where I&rsquo;ve worked, spoken and taught</h2>
 
     <ul class="roles">
@@ -99,10 +105,12 @@ const appearances = writing.map((e) => ({
         ))
       }
     </ul>
+    </div>
   </section>
 
   <!-- Selected work: the gallery. The Work link in the menu lands here. -->
-  <section class="page section" id="selected-work">
+  <section class="section" id="selected-work">
+    <div class="page">
     <div class="head-row">
       <h2 id="work-heading">Selected work</h2>
     </div>
@@ -110,32 +118,41 @@ const appearances = writing.map((e) => ({
     <div aria-labelledby="work-heading">
       <Grid pieces={pieces} />
     </div>
+    </div>
   </section>
 
   <!-- The gallery is the glance; these are the projects behind it. -->
-  <section class="page section" aria-labelledby="cases-heading">
+  <section class="section" aria-labelledby="cases-heading">
+    <div class="page">
     <div class="head-row">
       <h2 id="cases-heading">Case studies</h2>
     </div>
 
     <Cases level={3} />
+    </div>
   </section>
 
 </Base>
 
 <style>
   .hero {
-    padding-block-start: clamp(2rem, 6vw, 5rem);
+    padding-block: clamp(2rem, 6vw, 5rem) var(--section-half);
   }
 
   .hero__body {
     margin-block-start: clamp(1.75rem, 4vw, 2.75rem);
   }
 
-  /* The roles list opens on its own rule, directly under the disciplines,
-     so the two read as one block rather than two stacked sections. */
+  /* The disciplines and the roles are one module: the rule belongs to the
+     pair, not between them, so the first has no space under it and the
+     second neither space nor rule above it. */
+  .section--joined {
+    padding-block-end: 0;
+  }
+
   .section--tight {
     padding-block-start: 0;
+    border-block-start: 0;
   }
 
   /* --- Disciplines -------------------------------------------------
@@ -173,14 +190,15 @@ const appearances = writing.map((e) => ({
     opacity: 0.6;
   }
 
-  /* The facts open the block, ruled off above and below, so the disciplines
-     that follow read as the answer to them rather than as a caption. */
+  /* The facts open the block. The rule above them is the section's own, so
+     they bring only the one below — two a few pixels apart, one the width
+     of the page and one the width of the text, read as a mistake. */
   .facts {
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem 1.25rem;
-    padding-block: 26px;
-    border-block: 1px solid var(--rule);
+    padding-block-end: 26px;
+    border-block-end: 1px solid var(--rule);
   }
 
   .facts li + li::before {
@@ -200,6 +218,12 @@ const appearances = writing.map((e) => ({
     gap: 0.15rem;
     padding-block: 0.9rem;
     border-block-end: 1px solid var(--rule-soft);
+  }
+
+  /* The section's own rule closes the list, so the last row does not draw
+     one of its own a few pixels above it. */
+  .role:last-child {
+    border-block-end: 0;
   }
 
   @media (min-width: 48rem) {

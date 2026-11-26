@@ -16,10 +16,13 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
+  /* The same divide as between the sections: half the gap above the rule,
+     half below, so the last section does not sit closer to its rule than
+     every other section does to theirs. */
   .foot {
-    margin-block-start: var(--section-gap);
+    margin-block-start: var(--section-half);
     border-block-start: 1px solid var(--rule);
-    padding-block: 2rem 3rem;
+    padding-block: var(--section-half) 3rem;
   }
 
   .foot__inner {
