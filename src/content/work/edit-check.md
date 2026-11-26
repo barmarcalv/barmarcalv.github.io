@@ -26,11 +26,13 @@ media:
     alt: 'A paste check and a tone check beside an article in the Wikipedia visual editor'
     span: 'big'
     fit: 'contain'
+    pad: true
     bg: '#EAECF0'
   - src: '/img/work/edit-check/editcheck-mobile.webp'
     alt: 'A paste check before publishing, on a phone'
     span: 'tall'
     fit: 'contain'
+    pad: true
     bg: '#EAECF0'
 ---
 

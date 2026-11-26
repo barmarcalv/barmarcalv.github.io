@@ -17,10 +17,12 @@ media:
     alt: 'The panel that introduces edit suggestions to a newcomer, on a phone'
     span: 'tall'
     fit: 'contain'
+    pad: true
     bg: '#E8EEFF'
   - src: '/img/work/suggestion-mode/suggestions-desktop.webp'
     alt: 'Edit suggestions alongside an article in the Wikipedia visual editor'
     span: 'big'
+    fit: 'contain'
     bg: '#E8EEFF'
 ---
 

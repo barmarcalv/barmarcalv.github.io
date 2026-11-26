@@ -36,6 +36,9 @@ const work = defineCollection({
              screenshot of a different proportion needs; cover fills the
              slot, for artwork composed to bleed. */
           fit: z.enum(['cover', 'contain']).default('cover'),
+          /* Room between the shot and the edge of its panel. Artwork that
+             already carries its own margin does not want any. */
+          pad: z.boolean().default(false),
           bg: z.string().optional(),
         })
       )

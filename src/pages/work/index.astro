@@ -86,7 +86,12 @@ const cases = await Promise.all(
                 <ul class="shots">
                   {d.media.map((m) => (
                     <li
-                      class:list={['shot', `shot--${m.span}`, m.fit === 'contain' && 'shot--contain']}
+                      class:list={[
+                        'shot',
+                        `shot--${m.span}`,
+                        m.fit === 'contain' && 'shot--contain',
+                        m.pad && 'shot--pad',
+                      ]}
                       style={m.bg ? `--shot-bg:${m.bg};` : undefined}
                     >
                       {/* A slot still waiting for its artwork is an empty
@@ -133,6 +138,16 @@ const cases = await Promise.all(
   .case {
     padding-block: clamp(2.5rem, 5vw, 3.5rem);
     border-block-start: 1px solid var(--rule);
+  }
+
+  /* The footer draws its own rule, so the last case neither ends on one of
+     its own nor on the space that would sit above it. */
+  .case:last-child {
+    padding-block-end: 0;
+  }
+
+  .case:last-child .other:last-child {
+    border-block-end: 0;
   }
 
   .case__meta {
@@ -278,13 +293,23 @@ const cases = await Promise.all(
   }
 
   /* A shot of a different proportion to its slot keeps its whole shape on
-     the panel, with room around it, rather than being cropped to fit. */
-  .shot--contain {
-    padding: clamp(0.6rem, 3.5%, 1.75rem);
-  }
-
+     the panel rather than being cropped to fit. */
   .shot--contain :global(img) {
     object-fit: contain;
+  }
+
+  /* Artwork that runs to the edge of its own file needs room before the
+     edge of the panel, or the panel reads as a border rather than a
+     ground. Artwork that already carries its own margin asks for none,
+     which is why this is declared per shot and not by fit. */
+  .shot--pad {
+    padding: clamp(0.75rem, 6%, 1.5rem);
+  }
+
+  @media (min-width: 46rem) {
+    .shot--pad {
+      padding: max(32px, 4%);
+    }
   }
 
   /* --- Other design systems ------------------------------------------
