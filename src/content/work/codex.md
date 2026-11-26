@@ -6,15 +6,24 @@ role: 'Design System & Senior Product Designer'
 years: '2021 — 2025'
 order: 4
 summary: 'Four years on the design system behind Wikipedia and its sister projects: an open-source system, built in public, under a federated governance model where anyone can propose a change.'
-cover: '/img/work/codex.webp'
-coverAlt: 'The Codex component library in Figma, with components laid out across the canvas'
+media:
+  - src: '/img/work/codex/codex.webp'
+    alt: 'The Codex wordmark beside a sheet of its components in light and dark'
+    span: 'big'
+    bg: '#ffffff'
+  - src: '/img/work/codex/fields.webp'
+    alt: 'Codex form fields in their default, error and warning states'
+    span: 'square'
+    bg: '#ffffff'
+  - src: '/img/work/codex/card.webp'
+    alt: 'A Codex card with a thumbnail, title, description and supporting text'
+    span: 'square'
+    bg: '#ffffff'
 links:
   - label: 'Codex demo site'
     href: 'https://doc.wikimedia.org/codex/latest/'
-  - label: 'Design System Team'
-    href: 'https://www.mediawiki.org/wiki/Design_System_Team'
   - label: 'Watch: Designing openly for everyone'
-    href: 'https://penpot.app/penpotfest'
+    href: 'https://www.youtube.com/watch?v=oNuj40dElaI&t=1117s'
 ---
 
 ### What I worked on

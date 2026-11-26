@@ -32,6 +32,10 @@ const work = defineCollection({
           src: z.string().optional(),
           alt: z.string().optional(),
           span: z.enum(['square', 'tall', 'big']).default('square'),
+          /* contain keeps the whole shot on its panel, which is what a
+             screenshot of a different proportion needs; cover fills the
+             slot, for artwork composed to bleed. */
+          fit: z.enum(['cover', 'contain']).default('cover'),
           bg: z.string().optional(),
         })
       )

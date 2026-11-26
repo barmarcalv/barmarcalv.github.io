@@ -13,11 +13,15 @@ links:
   - label: 'Type of suggestions'
     href: 'https://en.wikipedia.beta.wmcloud.org/wiki/Special:EditChecks#betafeatures'
 media:
-  - span: 'tall'
-  - span: 'square'
-  - span: 'square'
-  - span: 'square'
-  - span: 'square'
+  - src: '/img/work/suggestion-mode/suggestions-welcome.webp'
+    alt: 'The panel that introduces edit suggestions to a newcomer, on a phone'
+    span: 'tall'
+    fit: 'contain'
+    bg: '#E8EEFF'
+  - src: '/img/work/suggestion-mode/suggestions-desktop.webp'
+    alt: 'Edit suggestions alongside an article in the Wikipedia visual editor'
+    span: 'big'
+    bg: '#E8EEFF'
 ---
 
 As part of the Editing team at Wikimedia, we are working on Suggestion Mode, a

@@ -65,3 +65,19 @@ export const links = {
   behance: 'https://www.behance.net/barmarcal',
   oldPortfolio: 'https://barmarcal.wixsite.com/website-1',
 };
+
+/* The two systems that are not Codex. They get a line each rather than a case
+   of their own: the same three columns as the roles on the home page, because
+   what matters about them is what they were and when. */
+export const otherSystems = [
+  {
+    org: 'Domestika',
+    what: 'Web and app design system for a creative learning marketplace',
+    years: '2021',
+  },
+  {
+    org: 'Bankinter',
+    what: 'Web and app design system for a bank, built on a brand redesign',
+    years: '2018 — 2020',
+  },
+];

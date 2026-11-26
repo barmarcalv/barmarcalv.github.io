@@ -11,6 +11,7 @@
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import ExtLink from '../../components/ExtLink.astro';
+import { otherSystems } from '../../data/site';
 import { getCollection, render } from 'astro:content';
 
 const entries = (await getCollection('work'))
@@ -85,7 +86,7 @@ const cases = await Promise.all(
                 <ul class="shots">
                   {d.media.map((m) => (
                     <li
-                      class:list={['shot', `shot--${m.span}`]}
+                      class:list={['shot', `shot--${m.span}`, m.fit === 'contain' && 'shot--contain']}
                       style={m.bg ? `--shot-bg:${m.bg};` : undefined}
                     >
                       {/* A slot still waiting for its artwork is an empty
@@ -96,6 +97,25 @@ const cases = await Promise.all(
                     </li>
                   ))}
                 </ul>
+              )}
+
+              {/* Codex is the design system with a case of its own; the
+                  other two get a line each, straight after it. */}
+              {entry.id === 'codex' && otherSystems.length > 0 && (
+                <section class="others" aria-labelledby="others-heading">
+                  <h3 id="others-heading" class="others__title">
+                    Other design systems I’ve worked on
+                  </h3>
+                  <ul class="others__list">
+                    {otherSystems.map((s) => (
+                      <li class="other">
+                        <p class="other__org">{s.org}</p>
+                        <p class="other__what meta">{s.what}</p>
+                        <p class="other__years meta">{s.years}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               )}
             </li>
           );
@@ -255,6 +275,67 @@ const cases = await Promise.all(
     block-size: 100%;
     object-fit: cover;
     display: block;
+  }
+
+  /* A shot of a different proportion to its slot keeps its whole shape on
+     the panel, with room around it, rather than being cropped to fit. */
+  .shot--contain {
+    padding: clamp(0.6rem, 3.5%, 1.75rem);
+  }
+
+  .shot--contain :global(img) {
+    object-fit: contain;
+  }
+
+  /* --- Other design systems ------------------------------------------
+     The same three columns as the roles on the home page: who, what, when. */
+
+  .others {
+    margin-block-start: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .others__title {
+    font-family: var(--font-mono);
+    font-size: clamp(1.15rem, 1rem + 0.7vw, 1.45rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 clamp(1.25rem, 3vw, 1.75rem);
+  }
+
+  .others__list {
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--rule);
+  }
+
+  .other {
+    display: grid;
+    gap: 0.15rem;
+    padding-block: 0.85rem;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  @media (min-width: 46rem) {
+    .other {
+      grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) minmax(0, 7rem);
+      gap: 0 1.5rem;
+      align-items: baseline;
+    }
+    .other__years {
+      text-align: end;
+    }
+  }
+
+  .other__org {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .other__what,
+  .other__years {
+    margin: 0;
+    max-width: none;
   }
 
   /* In one column there is no square beside a spanning piece to set the

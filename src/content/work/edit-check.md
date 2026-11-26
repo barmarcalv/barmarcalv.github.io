@@ -22,9 +22,16 @@ links:
   - label: 'Type of checks'
     href: 'https://en.wikipedia.beta.wmcloud.org/wiki/Special:EditChecks'
 media:
-  - span: 'big'
-  - span: 'square'
-  - span: 'square'
+  - src: '/img/work/edit-check/editcheck-desktop.webp'
+    alt: 'A paste check and a tone check beside an article in the Wikipedia visual editor'
+    span: 'big'
+    fit: 'contain'
+    bg: '#EAECF0'
+  - src: '/img/work/edit-check/editcheck-mobile.webp'
+    alt: 'A paste check before publishing, on a phone'
+    span: 'tall'
+    fit: 'contain'
+    bg: '#EAECF0'
 ---
 
 As part of the Editing team at Wikimedia, we are working on Edit Checks, a set
