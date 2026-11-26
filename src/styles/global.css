@@ -48,7 +48,9 @@
   --step-rail: 1.25rem;   /* 20px */
 
   --flow: 1.15rem;
-  --section-gap: clamp(4.5rem, 11vw, 8.5rem);
+  /* 56px on a phone, 100px from about 1430px up, so the facts line is
+     still on the first screen of a laptop. */
+  --section-gap: clamp(3.5rem, 7vw, 6.25rem);
 }
 
 @media (prefers-color-scheme: dark) {

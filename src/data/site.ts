@@ -25,7 +25,12 @@ export const disciplines = [
 ];
 
 /* The line that keeps the list above from reading as a skills blob. */
-export const facts = ['10 years', '4 design systems', '300+ languages', 'WCAG 2.2 AA'];
+export const facts = [
+  '10 years',
+  '3 design systems',
+  'Multilingual interfaces',
+  'Accessibility advocate',
+];
 
 /* Roles, most recent first. No titles, no descriptions — the point is that a
    decade of work is visible in four lines. */
