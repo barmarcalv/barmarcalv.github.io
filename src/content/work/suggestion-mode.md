@@ -10,6 +10,8 @@ stat: '+ 20,000 beta testers'
 links:
   - label: 'Suggestion Mode'
     href: 'https://www.mediawiki.org/wiki/VisualEditor/Suggestion_Mode'
+  - label: 'Type of suggestions'
+    href: 'https://en.wikipedia.beta.wmcloud.org/wiki/Special:EditChecks#betafeatures'
 media:
   - span: 'tall'
   - span: 'square'

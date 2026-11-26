@@ -17,8 +17,9 @@ const { eyebrow, title } = Astro.props;
 <style>
   .pagehead {
     padding-block-start: clamp(1.5rem, 5vw, 4rem);
+    /* No rule of its own: what follows opens on one, and two together
+       read as a seam rather than a divide. */
     padding-block-end: clamp(2rem, 5vw, 3.5rem);
-    border-block-end: 1px solid var(--rule);
   }
 
   .pagehead h1 {

@@ -19,6 +19,8 @@ metrics:
 links:
   - label: 'Edit Check'
     href: 'https://www.mediawiki.org/wiki/Edit_check'
+  - label: 'Type of checks'
+    href: 'https://en.wikipedia.beta.wmcloud.org/wiki/Special:EditChecks'
 media:
   - span: 'big'
   - span: 'square'
