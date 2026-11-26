@@ -17,9 +17,9 @@
    --placeholder is only what sits behind one before it loads.
    --------------------------------------------------------------- */
 :root {
-  --paper: #fafafa;
-  --ink: #d23b1d;          /* 4.79:1 on paper - AA for body and large text */
-  --ink-hover: #9d2a14;    /* 7.57:1 on paper - hover and active, AAA */
+  --paper: #fbf9f8;
+  --ink: #c53518;          /* 5.14:1 on paper - AA for body and large text */
+  --ink-hover: #9d2a14;    /* 7.21:1 on paper - hover and active, AAA */
   --placeholder: color-mix(in srgb, var(--ink) 9%, var(--paper));
   /* Separators carry structure, so they meet the 3:1 floor WCAG 1.4.11
      asks of non-text elements. A 1px rule at 4.5:1 is solid #d23b1d. */
