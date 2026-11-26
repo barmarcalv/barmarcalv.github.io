@@ -1,6 +1,6 @@
 ---
 /**
- * Work.
+ * The run of case studies.
  *
  * One case after another, each the same shape: who and when, the title and
  * the line under it, the prose, what it measured, and a strip of the work
@@ -8,11 +8,19 @@
  * results, which take the right column and leave the text in one — so the
  * numbers sit beside the claim they back rather than under it.
  */
-import Base from '../../layouts/Base.astro';
-import PageHead from '../../components/PageHead.astro';
-import ExtLink from '../../components/ExtLink.astro';
-import { otherSystems } from '../../data/site';
+import ExtLink from './ExtLink.astro';
+import { otherSystems } from '../data/site';
 import { getCollection, render } from 'astro:content';
+
+interface Props {
+  /* The heading each case title takes. On a page of its own a case is a
+     section; under a heading on the home it is one level further down. */
+  level?: 2 | 3;
+}
+
+const { level = 2 } = Astro.props;
+const Title = `h${level}` as 'h2' | 'h3';
+const Sub = `h${level + 1}` as 'h3' | 'h4';
 
 const entries = (await getCollection('work'))
   .filter((e) => !e.data.draft)
@@ -28,19 +36,7 @@ const cases = await Promise.all(
 );
 ---
 
-<Base
-  title="Work"
-  description="Design systems and product design — Wikimedia, Domestika, Bankinter and earlier client work."
->
-  <PageHead eyebrow="Work" title="Design systems and products I’ve worked on">
-    <p class="lede">
-      A selection from the last ten years working for different design systems and
-      product design for clients of different sectors.
-    </p>
-  </PageHead>
-
-  <div class="page">
-    <ul class="cases">
+<ul class="cases">
       {
         cases.map(({ entry, Body }) => {
           const d = entry.data;
@@ -50,7 +46,7 @@ const cases = await Promise.all(
               <p class="meta case__meta">
                 {d.org} <span aria-hidden="true">&middot;</span> {d.years}
               </p>
-              <h2 class="case__title">{d.title}</h2>
+              <Title class="case__title">{d.title}</Title>
               <p class="case__tagline">{d.tagline}</p>
 
               <div class:list={['case__body', hasMetrics && 'case__body--aside']}>
@@ -108,9 +104,9 @@ const cases = await Promise.all(
                   other two get a line each, straight after it. */}
               {entry.id === 'codex' && otherSystems.length > 0 && (
                 <section class="others" aria-labelledby="others-heading">
-                  <h3 id="others-heading" class="others__title">
+                  <Sub id="others-heading" class="others__title">
                     Other design systems I’ve worked on
-                  </h3>
+                  </Sub>
                   <ul class="others__list">
                     {otherSystems.map((s) => (
                       <li class="other">
@@ -127,8 +123,6 @@ const cases = await Promise.all(
         })
       }
     </ul>
-  </div>
-</Base>
 
 <style>
   .cases {
@@ -205,6 +199,20 @@ const cases = await Promise.all(
   .case__prose :global(p + p),
   .case__stat {
     margin-block-start: 1rem;
+  }
+
+  /* A heading inside the prose keeps its paragraph with it rather than
+     being left at the foot of a column on its own. */
+  .case__prose :global(h3),
+  .case__prose :global(h4) {
+    font-size: var(--step-body);
+    margin: 0 0 0.6rem;
+    break-after: avoid;
+  }
+
+  .case__prose :global(h3 + p),
+  .case__prose :global(h4 + p) {
+    margin-block-start: 0;
   }
 
   .case__stat {

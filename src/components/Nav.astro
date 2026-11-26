@@ -1,16 +1,19 @@
 ---
 import Monogram from './Monogram.astro';
 
+/* Work is a place on the home rather than a page of its own, so it is an
+   anchor. Everything else is a page. */
 const links = [
-  { href: '/work', label: 'Work' },
+  { href: '/#selected-work', label: 'Work' },
   { href: '/writing', label: 'Writing & Talks' },
-  { href: '/illustration', label: 'Illustration' },
-  { href: '/other-work', label: 'Other work' },
   { href: '/contact', label: 'Contact' },
 ];
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
+const isCurrent = (href: string) => {
+  const target = href.split('#')[0].replace(/\/$/, '') || '/';
+  return path === target || (target !== '/' && path.startsWith(target + '/'));
+};
 ---
 
 <header class="masthead">

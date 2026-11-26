@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ExtLink from '../components/ExtLink.astro';
 import Grid from '../components/Grid.astro';
+import Cases from '../components/Cases.astro';
 import { getCollection } from 'astro:content';
 import { disciplines, facts, roles } from '../data/site';
 
@@ -100,16 +101,24 @@ const appearances = writing.map((e) => ({
     </ul>
   </section>
 
-  <!-- Selected work: the gallery -->
-  <section class="page section">
+  <!-- Selected work: the gallery. The Work link in the menu lands here. -->
+  <section class="page section" id="selected-work">
     <div class="head-row">
       <h2 id="work-heading">Selected work</h2>
-      <a class="meta head-row__more" href="/work" aria-label="View more work">View more <span aria-hidden="true">→</span></a>
     </div>
 
     <div aria-labelledby="work-heading">
       <Grid pieces={pieces} />
     </div>
+  </section>
+
+  <!-- The gallery is the glance; these are the projects behind it. -->
+  <section class="page section" aria-labelledby="cases-heading">
+    <div class="head-row">
+      <h2 id="cases-heading">Case studies</h2>
+    </div>
+
+    <Cases level={3} />
   </section>
 
 </Base>
