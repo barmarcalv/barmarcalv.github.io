@@ -140,10 +140,6 @@ const cases = await Promise.all(
     padding-block-end: 0;
   }
 
-  .case:last-child .other:last-child {
-    border-block-end: 0;
-  }
-
   .case__meta {
     margin-block-end: 0.75rem;
   }
@@ -323,15 +319,22 @@ const cases = await Promise.all(
   /* --- Other design systems ------------------------------------------
      The same three columns as the roles on the home page: who, what, when. */
 
+  /* The list of other systems is its own block under Codex, so it opens on
+     the same rule, at the same distance, as one case does from the next. */
   .others {
     margin-block-start: clamp(2.5rem, 5vw, 3.5rem);
+    padding-block-start: clamp(2.5rem, 5vw, 3.5rem);
+    border-block-start: 1px solid var(--rule);
   }
 
+  /* It is a heading of the same weight as a case title, so it is set at
+     the same size. */
   .others__title {
     font-family: var(--font-mono);
-    font-size: clamp(1.15rem, 1rem + 0.7vw, 1.45rem);
+    font-size: clamp(1.4rem, 1.1rem + 1.1vw, 1.85rem);
     font-weight: 700;
     letter-spacing: -0.02em;
+    line-height: 1.15;
     margin: 0 0 clamp(1.25rem, 3vw, 1.75rem);
   }
 
