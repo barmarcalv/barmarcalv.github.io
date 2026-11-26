@@ -33,6 +33,11 @@ def rewrite(html: str, depth: int) -> str:
 
     html = re.sub(r'\b(href|src|content)="/(_astro/|img/|video/|favicon)', asset, html)
 
+    # A link to a place on the home — /#selected-work — is still a link to
+    # a page, and off disk that page is a file. Without this it resolves to
+    # the root of the drive and the browser lists the filesystem.
+    html = re.sub(r'href="/#([^"]+)"', rf'href="{up}index.html#\1"', html)
+
     def page(m: re.Match) -> str:
         slug = m.group(1).strip("/")
         if slug and slug not in PAGES:
