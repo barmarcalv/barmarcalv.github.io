@@ -1,14 +1,30 @@
 ---
+/**
+ * Work.
+ *
+ * One case after another, each the same shape: who and when, the title and
+ * the line under it, the prose, what it measured, and a strip of the work
+ * itself. The prose runs across two columns unless the case has measured
+ * results, which take the right column and leave the text in one — so the
+ * numbers sit beside the claim they back rather than under it.
+ */
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
-import Frame from '../../components/Frame.astro';
 import ExtLink from '../../components/ExtLink.astro';
-import Case from '../../components/Case.astro';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 
-const work = (await getCollection('work'))
+const entries = (await getCollection('work'))
   .filter((e) => !e.data.draft)
   .sort((a, b) => a.data.order - b.data.order);
+
+/* A case not yet written up in full still gets the same shape: its summary
+   stands in for the prose until the longer text arrives. */
+const cases = await Promise.all(
+  entries.map(async (entry) => ({
+    entry,
+    Body: entry.body?.trim() ? (await render(entry)).Content : null,
+  }))
+);
 ---
 
 <Base
@@ -25,36 +41,65 @@ const work = (await getCollection('work'))
   <div class="page">
     <ul class="cases">
       {
-        work.map((entry) => (
-          <li class="case">
-            <div class="case__main">
-            <div class="case__text">
-              <p class="meta">
-                {entry.data.org} &middot; {entry.data.years}
+        cases.map(({ entry, Body }) => {
+          const d = entry.data;
+          const hasMetrics = d.metrics.length > 0;
+          return (
+            <li class="case">
+              <p class="meta case__meta">
+                {d.org} <span aria-hidden="true">&middot;</span> {d.years}
               </p>
-              <h2 class="case__title">{entry.data.title}</h2>
-              <p class="case__tagline">{entry.data.tagline}</p>
-              <p class="case__summary">{entry.data.summary}</p>
+              <h2 class="case__title">{d.title}</h2>
+              <p class="case__tagline">{d.tagline}</p>
 
-              {entry.data.links.length > 0 && (
-                <p class="meta outlinks extlinks">
-                  {entry.data.links.map((l) => <ExtLink href={l.href}>{l.label}</ExtLink>)}
+              <div class:list={['case__body', hasMetrics && 'case__body--aside']}>
+                <div class:list={['case__prose', !hasMetrics && 'case__prose--two']}>
+                  {Body ? <Body /> : <p>{d.summary}</p>}
+                  {!hasMetrics && d.stat && <p class="meta case__stat">{d.stat}</p>}
+                </div>
+
+                {hasMetrics && (
+                  <dl class="metrics meta">
+                    {d.metrics.map((m) => (
+                      <div class="metric">
+                        <dt>{m.label}</dt>
+                        <dd>
+                          {m.value}
+                          {m.note && <span class="metric__note">{m.note}</span>}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </div>
+
+              {d.links.length > 0 && (
+                <p class="meta extlinks case__links">
+                  {d.links.map((l) => (
+                    <ExtLink href={l.href}>{l.label}</ExtLink>
+                  ))}
                 </p>
               )}
-            </div>
 
-            <div class="case__thumb">
-              <Frame
-                src={entry.data.cover}
-                alt={entry.data.coverAlt ?? ''}
-                ratio="16 / 10"
-              />
-            </div>
-            </div>
-
-            {entry.body?.trim() && <Case entry={entry} />}
-          </li>
-        ))
+              {d.media.length > 0 && (
+                <ul class="shots">
+                  {d.media.map((m) => (
+                    <li
+                      class:list={['shot', `shot--${m.span}`]}
+                      style={m.bg ? `--shot-bg:${m.bg};` : undefined}
+                    >
+                      {/* A slot still waiting for its artwork is an empty
+                          panel, announced to nobody. */}
+                      {m.src && (
+                        <img src={m.src} alt={m.alt ?? ''} loading="lazy" decoding="async" />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })
       }
     </ul>
   </div>
@@ -66,49 +111,166 @@ const work = (await getCollection('work'))
   }
 
   .case {
-    padding-block: clamp(2rem, 4.5vw, 3rem);
+    padding-block: clamp(2.5rem, 5vw, 3.5rem);
+    border-block-start: 1px solid var(--rule);
   }
 
-  .case + .case {
-    border-block-start: 1px solid var(--rule-soft);
-  }
-
-  /* Text and cover sit side by side; an open case runs the full width
-     underneath them, where it has room for figures. */
-  .case__main {
-    display: grid;
-    gap: 1.5rem;
-    align-items: start;
-  }
-
-  @media (min-width: 48rem) {
-    .case__main {
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-      gap: 3rem;
-    }
+  .case__meta {
+    margin-block-end: 0.75rem;
   }
 
   .case__title {
     font-family: var(--font-mono);
-    font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2.1rem);
-    margin-block-start: 0.5rem;
+    font-size: clamp(1.4rem, 1.1rem + 1.1vw, 1.85rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin: 0;
   }
 
   .case__tagline {
-    margin-block-start: 0.6rem;
-    font-size: clamp(1.05rem, 1rem + 0.3vw, 1.18rem);
+    margin-block-start: 0.4rem;
+    font-size: var(--step-body);
+    max-width: var(--measure);
   }
 
-  .case__summary {
-    margin-block-start: 0.9rem;
+  .case__body {
+    margin-block-start: 1.6rem;
   }
 
-
-  .outlinks {
-    margin-block-start: 1.25rem;
+  /* Prose beside its numbers: the text keeps a comfortable measure and the
+     results sit in the column it leaves. */
+  .case__body--aside {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
   }
 
+  @media (min-width: 56rem) {
+    .case__body--aside {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
 
+  /* With no numbers to place, the prose runs across both columns itself. */
+  @media (min-width: 56rem) {
+    .case__prose--two {
+      columns: 2;
+      column-gap: clamp(1.5rem, 4vw, 3rem);
+    }
+  }
 
+  .case__prose :global(p) {
+    max-width: none;
+    /* A paragraph never breaks across the column boundary, so each column
+       ends on a finished thought rather than mid-sentence. */
+    break-inside: avoid;
+  }
 
+  .case__prose :global(p + p),
+  .case__stat {
+    margin-block-start: 1rem;
+  }
+
+  .case__stat {
+    break-inside: avoid;
+  }
+
+  .case__links {
+    margin-block-start: 1.4rem;
+  }
+
+  /* --- Measured results --------------------------------------------- */
+
+  .metrics {
+    margin: 0;
+  }
+
+  .metric {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    gap: 0 1rem;
+    padding-block: 0.6rem;
+    border-block-start: 1px solid var(--rule);
+  }
+
+  .metric:last-child {
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .metric dt {
+    font-weight: 500;
+  }
+
+  .metric dd {
+    margin: 0;
+    text-align: end;
+  }
+
+  /* The unit sits under its figure, so the eye reads the number first. */
+  .metric__note {
+    display: block;
+  }
+
+  /* --- The strip of work --------------------------------------------- */
+
+  .shots {
+    --gap: clamp(0.5rem, 1.2vw, 0.75rem);
+
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    margin-block-start: clamp(1.75rem, 4vw, 2.5rem);
+    padding: 0;
+    list-style: none;
+  }
+
+  .shot {
+    aspect-ratio: 1.3;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--shot-bg, var(--panel));
+  }
+
+  /* A tall piece takes one column over two rows; a big one takes two by two.
+     Both are stretched across exactly the rows the square cells define, so
+     they carry no proportion of their own. */
+  .shot--tall {
+    grid-row: span 2;
+  }
+
+  .shot--big {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .shot--tall,
+  .shot--big {
+    aspect-ratio: auto;
+    block-size: 100%;
+  }
+
+  .shot :global(img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* In one column there is no square beside a spanning piece to set the
+     height of its second row, so below this width everything is a cell. */
+  @media (max-width: 40rem) {
+    .shots {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .shot--big {
+      grid-column: span 2;
+    }
+    .shot--tall,
+    .shot--big {
+      grid-row: span 1;
+      aspect-ratio: 1.3;
+      block-size: auto;
+    }
+  }
 </style>

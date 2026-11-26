@@ -16,6 +16,26 @@ const work = defineCollection({
     links: z
       .array(z.object({ label: z.string(), href: z.string() }))
       .default([]),
+    /* One number the case is proud of, set under the prose. */
+    stat: z.string().optional(),
+    /* Measured results, one row each. A case with these gives its right
+       column over to them and keeps the prose in a single column; a case
+       with only a stat lets the prose run across both. */
+    metrics: z
+      .array(z.object({ label: z.string(), value: z.string(), note: z.string().optional() }))
+      .default([]),
+    /* The strip of work under the prose. Three columns: square is one cell,
+       tall is one column over two rows, big is two by two. */
+    media: z
+      .array(
+        z.object({
+          src: z.string().optional(),
+          alt: z.string().optional(),
+          span: z.enum(['square', 'tall', 'big']).default('square'),
+          bg: z.string().optional(),
+        })
+      )
+      .default([]),
     /* The at-a-glance strip at the top of an opened case. */
     caseFacts: z
       .array(z.object({ label: z.string(), value: z.string() }))

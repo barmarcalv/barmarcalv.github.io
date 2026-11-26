@@ -1,16 +1,38 @@
 ---
 title: 'Suggestion Mode'
-tagline: 'Designing how a machine suggests an edit, and how a person says no'
+tagline: 'Designing guided and optional edit tasks'
 org: 'Wikimedia Foundation'
 role: 'Senior Product Designer'
 years: '2025 — present'
 order: 1
-cover: '/video/suggestion-desktop.webp'
-coverAlt: 'A suggestion being accepted inside the Wikipedia visual editor'
-summary: 'Wikipedia can detect that an article needs a citation, a neutral tone or a cleaner paste, and propose the change. Suggestion Mode is the interface around those machine-generated suggestions: how they surface, how they are navigated, how they are accepted, and how they are declined without cost.'
+summary: 'A feature for the visual editor that helps newcomers make their first constructive edits to Wikipedia through small, guided tasks — always optional, never signalling an error.'
+stat: '+ 20,000 beta testers'
 links:
   - label: 'Suggestion Mode'
     href: 'https://www.mediawiki.org/wiki/VisualEditor/Suggestion_Mode'
-  - label: 'Edit Check'
-    href: 'https://www.mediawiki.org/wiki/Edit_check'
+media:
+  - span: 'tall'
+  - span: 'square'
+  - span: 'square'
+  - span: 'square'
+  - span: 'square'
 ---
+
+As part of the Editing team at Wikimedia, we are working on Suggestion Mode, a
+feature for the [visual editor](https://www.mediawiki.org/wiki/VisualEditor)
+that helps newcomers make their first constructive edits to Wikipedia through
+small, guided tasks. It surfaces improvements the editor might not have thought
+of, like adding an image to illustrate a section.
+
+Suggestions are always optional and non-blocking. Unlike Edit Checks, which flag
+issues to resolve before publishing, they invite people to contribute without
+ever signalling an error or a mandatory task, a principle that shapes every
+design decision.
+
+My work covers designing and testing the full experience: how people discover
+the feature from entry points in read mode, how they navigate between checks and
+suggestions while editing in the visual editor, how each suggestion type is
+communicated through visual elements and content, and how the interface stays
+unobtrusive so it doesn't distract from editing. I validate these decisions
+through A/B tests and usability testing with different types of editors, and I
+am also exploring where suggestions could live beyond VisualEditor.
