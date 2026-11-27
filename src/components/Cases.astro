@@ -86,19 +86,9 @@ const cases = await Promise.all(
                       style={m.bg ? `--shot-bg:${m.bg};` : undefined}
                     >
                       {/* A slot still waiting for its artwork is an empty
-                          panel, announced to nobody. The rest open full
-                          size, because a case study shrunk to a third of a
-                          column is a thumbnail of the work, not the work. */}
+                          panel, announced to nobody. */}
                       {m.src && (
-                        <button
-                          type="button"
-                          class="shot__open"
-                          data-full={m.src}
-                          data-alt={m.alt ?? ''}
-                        >
-                          <img src={m.src} alt={m.alt ?? ''} loading="lazy" decoding="async" />
-                          <span class="visually-hidden">— open full size</span>
-                        </button>
+                        <img src={m.src} alt={m.alt ?? ''} loading="lazy" decoding="async" />
                       )}
                     </li>
                   ))}
@@ -128,42 +118,6 @@ const cases = await Promise.all(
         })
       }
     </ul>
-
-<dialog class="lightbox" aria-label="Full size image" data-lightbox>
-  <img alt="" />
-  <button type="button" class="lightbox__close" data-lightbox-close aria-label="Close">
-    <span aria-hidden="true">&times;</span>
-  </button>
-</dialog>
-
-<script>
-  /* Open a shot at full size. The dialog is native, so Escape closes it,
-     focus is kept inside it while it is open and returned to the shot
-     after, and the page behind it is inert — none of which is worth
-     reimplementing. */
-  const dialog = document.querySelector('[data-lightbox]');
-
-  if (dialog instanceof HTMLDialogElement) {
-    const image = dialog.querySelector('img');
-
-    for (const button of document.querySelectorAll('.shot__open')) {
-      button.addEventListener('click', () => {
-        if (!(image instanceof HTMLImageElement)) return;
-        image.src = button.dataset.full ?? '';
-        image.alt = button.dataset.alt ?? '';
-        dialog.showModal();
-      });
-    }
-
-    dialog.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dialog.close());
-
-    /* A click on the backdrop lands on the dialog itself, never on the
-       image or the button inside it. */
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) dialog.close();
-    });
-  }
-</script>
 
 
 <style>
@@ -328,17 +282,6 @@ const cases = await Promise.all(
     background: var(--shot-bg, var(--panel));
   }
 
-  .shot__open {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: zoom-in;
-    color: inherit;
-  }
-
   .shot :global(img) {
     inline-size: 100%;
     block-size: 100%;
@@ -357,56 +300,6 @@ const cases = await Promise.all(
     .shot--pad {
       padding: max(32px, 7%);
     }
-  }
-
-  /* --- Full size ------------------------------------------------------
-     A native dialog, so Escape closes it, focus stays inside it, and the
-     page behind it is inert without any of that being written by hand. */
-
-  .lightbox {
-    inline-size: min(96vw, 1600px);
-    max-block-size: 94vh;
-    padding: 0;
-    border: 0;
-    border-radius: 4px;
-    background: var(--paper);
-    color: var(--ink);
-    overflow: visible;
-  }
-
-  .lightbox::backdrop {
-    background: rgb(0 0 0 / 0.72);
-  }
-
-  .lightbox img {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-    max-block-size: 94vh;
-    object-fit: contain;
-    border-radius: 4px;
-  }
-
-  .lightbox__close {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    transform: translate(35%, -35%);
-    min-inline-size: 2.75rem;
-    min-block-size: 2.75rem;
-    border: 1px solid var(--ink);
-    border-radius: 999px;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--font-mono);
-    font-size: 1.1rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .lightbox__close:hover {
-    color: var(--ink-hover);
-    border-color: var(--ink-hover);
   }
 
   /* --- Other design systems ------------------------------------------

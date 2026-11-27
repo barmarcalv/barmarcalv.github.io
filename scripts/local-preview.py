@@ -22,7 +22,7 @@ OUT = ROOT / "dist-local"
 
 # Every page Astro writes as a folder, so /work has to become
 # ../work/index.html rather than a link to a directory.
-PAGES = {"", "work", "writing", "illustration", "other-work", "contact"}
+PAGES = {"", "writing", "illustration", "contact"}
 
 
 def rewrite(html: str, depth: int) -> str:

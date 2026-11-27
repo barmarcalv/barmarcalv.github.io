@@ -74,6 +74,9 @@ const gallery = defineCollection({
     image: z.string().optional(),
     alt: z.string().optional(),
     href: z.string().optional(),
+    /* The proportion a piece is shown at. An illustration drawn as a print
+       is not the same shape as a photograph of one. */
+    ratio: z.string().default('4 / 5'),
     /* A feature takes one column and two rows: the only way to make one
        piece read larger while everything else keeps the same rhythm. */
     feature: z.boolean().default(false),
