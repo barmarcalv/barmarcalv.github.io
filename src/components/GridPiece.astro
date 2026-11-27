@@ -54,6 +54,7 @@ const poster = d.poster ?? (stem ? `${stem}.webp` : undefined);
     isPhone && 'piece--phone',
     isMockup && 'piece--mockup',
     inset && 'piece--inset',
+    d.pad && 'piece--pad',
   ]}
   style={[panel && `--piece-bg:${panel}`, d.ar && `--ar:${d.ar}`]
     .filter(Boolean)
@@ -159,6 +160,26 @@ const poster = d.poster ?? (stem ? `${stem}.webp` : undefined);
     block-size: 100%;
     display: block;
     object-fit: cover;
+  }
+
+  /* Artwork with no background of its own carries the panel colour baked
+     into the file, so the panel on the tile and the panel in the image are
+     one field: inset the artwork and the join cannot be seen. Without the
+     room the colour reads as a border round the image rather than as the
+     ground under it. */
+  .piece--pad .piece__box {
+    padding: clamp(1rem, 7%, 2rem);
+  }
+
+  @media (min-width: 46rem) {
+    .piece--pad .piece__box {
+      padding: max(32px, 7%);
+    }
+  }
+
+  .piece--pad .piece__box :global(img),
+  .piece--pad .piece__box :global(video) {
+    object-fit: contain;
   }
 
   /* Inset pieces keep their whole shape on the panel instead of being

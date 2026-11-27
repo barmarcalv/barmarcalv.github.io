@@ -263,12 +263,6 @@ const appearances = writing.map((e) => ({
     border-block-end: 1px solid var(--rule-soft);
   }
 
-  /* The section's own rule closes the list, so the last row does not draw
-     one of its own a few pixels above it. */
-  .role:last-child {
-    border-block-end: 0;
-  }
-
   @media (min-width: 48rem) {
     .role {
       grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) minmax(0, 9rem);

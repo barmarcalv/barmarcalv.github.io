@@ -31,7 +31,9 @@ def rewrite(html: str, depth: int) -> str:
     def asset(m: re.Match) -> str:
         return f'{m.group(1)}="{up}{m.group(2)}'
 
-    html = re.sub(r'\b(href|src|content)="/(_astro/|img/|video/|favicon)', asset, html)
+    # data-full is the full-size source a gallery shot opens; it is a path
+    # like any other, and missing it means the dialog opens on a 404.
+    html = re.sub(r'\b(href|src|content|data-full)="/(_astro/|img/|video/|favicon)', asset, html)
 
     # A link to a place on the home — /#selected-work — is still a link to
     # a page, and off disk that page is a file. Without this it resolves to

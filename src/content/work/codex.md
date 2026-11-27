@@ -7,30 +7,30 @@ years: '2021 — 2025'
 order: 4
 summary: 'Four years on the design system behind Wikipedia and its sister projects: an open-source system, built in public, under a federated governance model where anyone can propose a change.'
 media:
-  - src: '/img/work/codex/codex-components.webp'
-    alt: 'Codex components in light and dark'
-    pad: true
-    bg: '#ffffff'
-  - src: '/img/work/codex/codex-colors.webp'
-    alt: 'Colour tokens from the Codex design system'
-    pad: true
-    bg: '#ffffff'
-  - src: '/img/work/codex/codex-icons.webp'
-    alt: 'System icons from the Codex design system'
-    pad: true
-    bg: '#ffffff'
-  - src: '/img/work/codex/codex-internatinalization.webp'
-    alt: 'Codex components in both reading directions'
-    pad: true
-    bg: '#ffffff'
   - src: '/img/work/codex/codex-logo.webp'
     alt: 'The Codex wordmark'
     pad: true
-    bg: '#ffffff'
+    bg: '#3366CC'
   - src: '/img/work/codex/codex-01.webp'
-    alt: 'The Codex design system banner'
+    alt: 'Codex controls: text size, contrast, an accessibility button and a search field'
     pad: true
-    bg: '#ffffff'
+    bg: '#EAECF0'
+  - src: '/img/work/codex/codex-components.webp'
+    alt: 'Codex components laid out on a Figma canvas'
+    pad: true
+    bg: '#EAECF0'
+  - src: '/img/work/codex/codex-colors.webp'
+    alt: 'Colour tokens from the Codex design system, in light and dark'
+    pad: true
+    bg: '#EAECF0'
+  - src: '/img/work/codex/codex-icons.webp'
+    alt: 'Letterforms from several scripts, from the Codex typography work'
+    pad: true
+    bg: '#EAECF0'
+  - src: '/img/work/codex/codex-internationalization.webp'
+    alt: 'A Codex select opened in English and in Hebrew, left to right and right to left'
+    pad: true
+    bg: '#EAECF0'
 links:
   - label: 'Codex demo site'
     href: 'https://doc.wikimedia.org/codex/latest/'

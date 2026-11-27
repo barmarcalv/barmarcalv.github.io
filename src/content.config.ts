@@ -111,6 +111,10 @@ const grid = defineCollection({
     fit: z.enum(['cover', 'contain']).default('cover'),
     /* Every piece sits on a panel, so nothing floats on bare paper. */
     bg: z.string().optional(),
+    /* Artwork with no background of its own is composited onto bg when the
+       image is built, so the panel is part of the file. This keeps room
+       between the artwork and the edge of the tile as well. */
+    pad: z.boolean().default(false),
     /* phone wraps a bare screen capture in a drawn handset. baked means the
        artwork already has a device in it, so no frame is drawn. */
     device: z.enum(['none', 'phone', 'baked', 'mockup']).default('none'),
