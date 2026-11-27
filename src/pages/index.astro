@@ -124,7 +124,7 @@ const appearances = writing.map((e) => ({
   <!-- The gallery is the glance; these are the projects behind it. -->
   <section class="section" aria-labelledby="cases-heading">
     <div class="page">
-    <div class="head-row">
+    <div class="head-row head-row--cases">
       <h2 id="cases-heading">Case studies</h2>
     </div>
 
@@ -297,6 +297,12 @@ const appearances = writing.map((e) => ({
     justify-content: space-between;
     gap: 0.5rem 1rem;
     padding-block-end: 1.25rem;
+  }
+
+  /* The gallery carries its own space under its heading; the first case
+     does not, so this heading brings it. */
+  .head-row--cases {
+    padding-block-end: 64px;
   }
 
   .head-row__more {
