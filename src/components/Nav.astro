@@ -19,9 +19,16 @@ const isCurrent = (href: string) => {
 
 <header class="masthead">
   <div class="page masthead__inner">
-    <a href="/" class="masthead__mark" aria-label="Bárbara Martínez — home">
+    {/* The mark is the colour switch. Six schemes, light and dark by
+        turns, so one press is always visible. */}
+    <button
+      type="button"
+      class="masthead__mark"
+      data-theme-switch
+      aria-label="Change the colour scheme"
+    >
       <Monogram />
-    </a>
+    </button>
 
     <button
       class="masthead__toggle"
@@ -75,7 +82,13 @@ const isCurrent = (href: string) => {
 
   .masthead__mark {
     flex: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
     text-decoration: none;
+    line-height: 0;
   }
 
   /* Icon-only on small screens. The square keeps a 44px touch target

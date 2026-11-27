@@ -34,6 +34,59 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://barmarcalv.
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <script is:inline>
+      /* Six colour schemes, light and dark by turns, so pressing the mark is
+         always a visible change rather than two pale greens in a row. Each
+         pair is checked: the text reaches at least 4.5:1 on its paper, the
+         hover colour is further from it still, and the rules drawn at 70%
+         of the ink clear the 3:1 that WCAG asks of a line that carries
+         structure.
+
+         Applied here, inline in the head, so a scheme carried over from the
+         last page is painted with the first frame instead of flashing the
+         default first. */
+      (function () {
+        var THEMES = [
+          ['#FBF9F8', '#C53518', '#9D2A14'],
+          ['#706A1F', '#F6F3E3', '#FFFFFF'],
+          ['#F1FBD0', '#1E2A05', '#000000'],
+          ['#392D2D', '#FBEFE4', '#FFFFFF'],
+          ['#FDFDFD', '#3A4885', '#222C5A'],
+          ['#16332C', '#EDE2C4', '#FFFFFF']
+        ];
+        var KEY = 'bm-theme';
+
+        function apply(i) {
+          var t = THEMES[i];
+          var s = document.documentElement.style;
+          s.setProperty('--paper', t[0]);
+          s.setProperty('--ink', t[1]);
+          s.setProperty('--ink-hover', t[2]);
+        }
+
+        var index = 0;
+        try {
+          var saved = parseInt(localStorage.getItem(KEY), 10);
+          if (saved > 0 && saved < THEMES.length) {
+            index = saved;
+            apply(index);
+          }
+        } catch (e) {
+          /* A browser with storage switched off simply starts on the first. */
+        }
+
+        document.addEventListener('click', function (event) {
+          var mark = event.target.closest('[data-theme-switch]');
+          if (!mark) return;
+          index = (index + 1) % THEMES.length;
+          apply(index);
+          try {
+            localStorage.setItem(KEY, String(index));
+          } catch (e) {}
+        });
+      })();
+    </script>
   </head>
 
   <body>

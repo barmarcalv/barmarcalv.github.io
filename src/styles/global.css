@@ -107,6 +107,10 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
+  /* The colour switch is the one place the whole page changes at once, so
+     it moves rather than jumps. Reduced motion turns this off with
+     everything else. */
+  transition: background-color 0.25s ease, color 0.25s ease;
   font-family: var(--font-sans);
   font-size: var(--step-body);
   line-height: 1.62;
