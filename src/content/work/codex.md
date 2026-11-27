@@ -7,17 +7,29 @@ years: '2021 — 2025'
 order: 4
 summary: 'Four years on the design system behind Wikipedia and its sister projects: an open-source system, built in public, under a federated governance model where anyone can propose a change.'
 media:
-  - src: '/img/work/codex/codex.webp'
-    alt: 'The Codex wordmark beside a sheet of its components in light and dark'
-    span: 'big'
+  - src: '/img/work/codex/codex-components.webp'
+    alt: 'Codex components in light and dark'
+    pad: true
     bg: '#ffffff'
-  - src: '/img/work/codex/fields.webp'
-    alt: 'Codex form fields in their default, error and warning states'
-    span: 'square'
+  - src: '/img/work/codex/codex-colors.webp'
+    alt: 'Colour tokens from the Codex design system'
+    pad: true
     bg: '#ffffff'
-  - src: '/img/work/codex/card.webp'
-    alt: 'A Codex card with a thumbnail, title, description and supporting text'
-    span: 'square'
+  - src: '/img/work/codex/codex-icons.webp'
+    alt: 'System icons from the Codex design system'
+    pad: true
+    bg: '#ffffff'
+  - src: '/img/work/codex/codex-internatinalization.webp'
+    alt: 'Codex components in both reading directions'
+    pad: true
+    bg: '#ffffff'
+  - src: '/img/work/codex/codex-logo.webp'
+    alt: 'The Codex wordmark'
+    pad: true
+    bg: '#ffffff'
+  - src: '/img/work/codex/codex-01.webp'
+    alt: 'The Codex design system banner'
+    pad: true
     bg: '#ffffff'
 links:
   - label: 'Codex demo site'

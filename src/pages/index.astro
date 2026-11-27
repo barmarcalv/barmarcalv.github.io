@@ -134,9 +134,35 @@ const appearances = writing.map((e) => ({
 
 </Base>
 
+<script>
+  /* A dot belongs between two disciplines on the same line. At the end of
+     a line it separates nothing, so it is hidden there. Which dots those
+     are depends on where the list wraps, which depends on the longest
+     discipline rather than on any width, so it is measured — and hidden
+     rather than removed, so that hiding one cannot move the line it was
+     at the end of. Without this script every dot simply shows. */
+  const list = document.querySelector('.disciplines');
+
+  if (list) {
+    const items = /** @type {HTMLElement[]} */ ([...list.children]);
+
+    const update = () => {
+      items.forEach((item, index) => {
+        const next = items[index + 1];
+        item.classList.toggle('is-line-end', !next || next.offsetTop > item.offsetTop);
+      });
+    };
+
+    update();
+    new ResizeObserver(update).observe(list);
+    document.fonts?.ready.then(update);
+  }
+</script>
+
 <style>
-  /* The intro gets the whole gap under it rather than half, so the first
-     rule sits clear of the paragraph instead of crowding it. */
+  /* The intro carries the same space under it as every section carries
+     above its own content, so the first rule sits as clear of the
+     paragraph as the rest sit of theirs. */
   .hero {
     padding-block: clamp(2rem, 6vw, 5rem) var(--section-gap);
   }
@@ -178,11 +204,18 @@ const appearances = writing.map((e) => ({
     display: flex;
     align-items: center;
     gap: 1.4rem;
+    font-weight: 700;
   }
 
   /* The separator is drawn, not typed: a dot with no text content is never
      read out, so a screen reader hears nine disciplines rather than a
-     sentence peppered with middots. */
+     sentence peppered with middots.
+
+     It also only appears where it does any work. When every discipline has
+     a line of its own the dot separates nothing — it just hangs off the end
+     of each line — so the list says so and the dots go. That is measured
+     rather than guessed at a width, because where the list breaks depends
+     on the longest discipline in it. */
   .disciplines li:not(:last-child)::after {
     content: '';
     inline-size: 3px;
@@ -190,6 +223,14 @@ const appearances = writing.map((e) => ({
     border-radius: 50%;
     background: var(--ink);
     opacity: 0.6;
+  }
+
+  /* A dot that falls at the end of a line separates nothing, so it is
+     hidden rather than removed. Keeping its box means hiding it cannot
+     change where the lines break — and where the lines break is what
+     decides which dots are hidden. */
+  .disciplines li.is-line-end::after {
+    visibility: hidden;
   }
 
   /* The facts open the block. The rule above them is the section's own, so
